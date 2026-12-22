@@ -10,6 +10,7 @@
   const clearAllBtn = document.getElementById("clearAllBtn");
   const downloadAllBtn = document.getElementById("downloadAllBtn");
   const activePanel = document.getElementById("activePanel");
+  const resultStudio = document.getElementById("resultStudio");
 
   const MAX_BYTES = 25 * 1024 * 1024;
   // ~10s per step (~51s total for valid documents) with smooth 1s progress updates
@@ -34,6 +35,12 @@
    *   pct: number,
    *   remainingSec: number,
    *   downloading: boolean,
+   *   printing: boolean,
+   *   validatedBlob: Blob | null,
+   *   previewPage: number,
+   *   previewLoading: boolean,
+   *   previewPages: Record<number, string>,
+   *   previewError: string | null,
    *   report: any,
    *   timers: number[],
    *   ticker: number | null
@@ -227,6 +234,9 @@
           <button type="button" class="btn-emerald download-single-btn" data-dl-id="${entry.id}" ${entry.downloading ? "disabled" : ""}>
             ${entry.downloading ? "Preparing Validated PDF…" : "Download Validated PDF"}
           </button>
+          <button type="button" class="btn-ghost btn-small jump-studio-btn" data-jump-studio="1">
+            View Full Report &amp; Live Preview ↓
+          </button>
         </div>
       `;
     } else if (isFinished && rep) {
@@ -292,9 +302,233 @@
     }
   }
 
+  function buildChecksHtml(rep, sig) {
+    const isActive = rep.status === "valid";
+    const fullCov = !sig.coverage || sig.coverage === "ENTIRE_FILE";
+    const checks = [
+      {
+        cls: sig.intact ? "ok" : "bad",
+        icon: sig.intact ? "✓" : "✕",
+        title: sig.intact ? "Unchanged since signing" : "Document modified after signing",
+        sub: "Cryptographic hash matches the signed PDF bytes.",
+      },
+      {
+        cls: fullCov ? "ok" : "info",
+        icon: fullCov ? "✓" : "!",
+        title: fullCov ? "Covers the entire document" : `Partial coverage (${sig.coverage})`,
+        sub: "Signature protects the complete file content.",
+      },
+      {
+        cls: sig.root_name ? "ok" : "bad",
+        icon: sig.root_name ? "✓" : "✕",
+        title: `Certificate chain reaches ${sig.root_name || "India CCA root"}`,
+        sub: "Verified against official CCA India trust anchors.",
+      },
+      {
+        cls: isActive ? "ok" : "info",
+        icon: isActive ? "✓" : "!",
+        title: isActive
+          ? "Signed with an active certificate"
+          : "Valid at signing time (certificate expired since signing)",
+        sub: `Validity window: ${sig.cert_valid_from || "–"} to ${sig.cert_valid_to || "–"}`,
+      },
+      {
+        cls: "info",
+        icon: "i",
+        title: "Offline CCA verification",
+        sub: "Live CRL/OCSP revocation is not queried for zero-leak privacy.",
+      },
+    ];
+
+    return `
+      <ul class="studio-checks">
+        ${checks
+          .map(
+            (c) => `
+          <li class="studio-check-item">
+            <span class="studio-chk-dot ${c.cls}">${c.icon}</span>
+            <div>
+              <strong>${escapeHtml(c.title)}</strong>
+              <div style="font-size:0.78rem;color:var(--muted);margin-top:2px">${escapeHtml(c.sub)}</div>
+            </div>
+          </li>
+        `
+          )
+          .join("")}
+      </ul>
+    `;
+  }
+
+  function buildTrustChainHtml(sig) {
+    const chain = sig.chain || [];
+    if (!chain.length) {
+      return `<p class="lifetime-note">Certificate chain details unavailable.</p>`;
+    }
+    return `
+      <ol class="vchain-list">
+        ${chain
+          .map((c, idx) => {
+            const isRoot = idx === chain.length - 1;
+            return `
+              <li class="vchain-item ${isRoot ? "is-root" : ""}">
+                <span class="vchain-cn">${escapeHtml(c.common_name)}${isRoot ? " · Root" : ""}</span>
+                <span class="vchain-dates">${c.organization ? `${escapeHtml(c.organization)} · ` : ""}${escapeHtml(c.valid_from)} → ${escapeHtml(c.valid_to)}</span>
+              </li>
+            `;
+          })
+          .join("")}
+      </ol>
+    `;
+  }
+
+  function buildLifetimeHtml(rep, sig) {
+    const fromStr = sig.cert_valid_from;
+    const toStr = sig.cert_valid_to;
+    const signStr = sig.signing_time_utc;
+    let markerPct = 50;
+    if (fromStr && toStr && signStr) {
+      const start = Date.parse(fromStr);
+      const end = Date.parse(toStr);
+      const signed = Date.parse(signStr.replace(" UTC", "Z"));
+      if (!Number.isNaN(start) && !Number.isNaN(end) && !Number.isNaN(signed) && end > start) {
+        markerPct = Math.max(4, Math.min(96, Math.round(((signed - start) / (end - start)) * 100)));
+      }
+    }
+    const isExpired = rep.status === "valid_expired_cert";
+    const issuerLink = rep.recognized_issuer?.official_url
+      ? `<p class="lifetime-note">Official source: <a class="issuer-link" href="${escapeHtml(rep.recognized_issuer.official_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(rep.recognized_issuer.official_domain)} ↗</a></p>`
+      : "";
+
+    return `
+      <div class="lifetime-bar-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;font-weight:700">
+          <span>${isExpired ? "Signed within valid window (now expired)" : "Active Certificate Window"}</span>
+          <span style="color:${isExpired ? "var(--amber)" : "var(--emerald)"}">${isExpired ? "Expired" : "Active"}</span>
+        </div>
+        <div class="lifetime-track ${isExpired ? "is-expired" : ""}">
+          <div class="lifetime-fill" style="width:${markerPct}%"></div>
+          <span class="lifetime-marker" style="left:${markerPct}%" title="Document signed here"></span>
+        </div>
+        <div class="lifetime-labels">
+          <span>Issued: ${escapeHtml(fromStr || "–")}</span>
+          <span>Expires: ${escapeHtml(toStr || "–")}</span>
+        </div>
+      </div>
+      <p class="lifetime-note">
+        <strong>Signed on:</strong> ${escapeHtml(sig.signing_time_ist || sig.signing_time_utc || "Timestamp not embedded")}
+      </p>
+      ${issuerLink}
+    `;
+  }
+
+  function renderResultStudio() {
+    const entry = entries.find((e) => e.id === selectedId);
+    if (!entry || entry.phase !== "done" || !entry.report?.can_generate_display_copy) {
+      resultStudio.classList.add("hidden");
+      resultStudio.innerHTML = "";
+      return;
+    }
+
+    const rep = entry.report;
+    const sig = (rep.signatures || [])[0] || {};
+    const isActive = rep.status === "valid";
+    const issuedBy = rep.recognized_issuer?.short_name || sig.signer_name || "Verified Authority";
+    const trustAnchor = sig.root_name || "India CCA Trust Chain";
+    const signedOn = sig.signing_time_ist || sig.signing_time_utc || "Not embedded";
+    const totalPages = rep.page_count || 1;
+    const curPage = entry.previewPage || 0;
+    const previewImg = entry.previewPages?.[curPage];
+
+    let previewBody = `<div class="preview-loading">Rendering validated PDF preview…</div>`;
+    if (entry.previewError) {
+      previewBody = `<div class="preview-loading">${escapeHtml(entry.previewError)}</div>`;
+    } else if (previewImg) {
+      previewBody = `<img src="${previewImg}" alt="Validated PDF page ${curPage + 1} preview" />`;
+    }
+
+    resultStudio.classList.remove("hidden");
+    resultStudio.innerHTML = `
+      <div class="studio-card">
+        <div class="studio-bar">
+          <div class="studio-bar-left">
+            <img src="/static/images/favicon.svg" width="38" height="38" alt="" />
+            <div>
+              <h2>${isActive ? "Signature Verified &amp; Authentic" : "Valid at Signing Time (Cert Expired)"}</h2>
+              <p class="studio-bar-sub">${escapeHtml(issuedBy)} · Signed by ${escapeHtml(sig.signer_name || "Authorized Signer")}</p>
+            </div>
+          </div>
+          <div class="studio-bar-actions">
+            <span class="${isActive ? "studio-pill-ok" : "studio-pill-warn"}">${escapeHtml(trustAnchor)}</span>
+            <button type="button" class="btn-hero-ghost" data-studio-reset="1">Verify Another PDF</button>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+          <div class="studio-left">
+            ${buildChecksHtml(rep, sig)}
+
+            <div class="studio-actions">
+              <button type="button" class="btn-emerald" data-dl-id="${entry.id}" ${entry.downloading ? "disabled" : ""}>
+                ${entry.downloading ? "Preparing PDF…" : "⬇ Download Validated PDF"}
+              </button>
+              <button type="button" class="btn-print" data-print-id="${entry.id}" ${entry.printing ? "disabled" : ""}>
+                ${entry.printing ? "Opening Print…" : "🖨 Print Copy"}
+              </button>
+            </div>
+
+            <div class="studio-meta">
+              <div class="summary-row">
+                <span class="summary-k">Document</span>
+                <span class="summary-v">${escapeHtml(entry.file.name)} (${totalPages} pg)</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-k">Issued By</span>
+                <span class="summary-v">${escapeHtml(issuedBy)}</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-k">Verified Authority</span>
+                <span class="summary-v">${escapeHtml(trustAnchor)}</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-k">Signed On</span>
+                <span class="summary-v">${escapeHtml(signedOn)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-frame">
+            <div class="preview-toolbar">
+              <span class="preview-title">Live Validated Copy Preview</span>
+              <div class="preview-pager">
+                <button type="button" class="pager-btn" data-prev-page="${entry.id}" ${curPage <= 0 || entry.previewLoading ? "disabled" : ""}>‹ Prev</button>
+                <span>Page ${curPage + 1} of ${totalPages}</span>
+                <button type="button" class="pager-btn" data-next-page="${entry.id}" ${curPage >= totalPages - 1 || entry.previewLoading ? "disabled" : ""}>Next ›</button>
+              </div>
+            </div>
+            <div class="preview-canvas-wrap">
+              ${previewBody}
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-trust-row">
+          <div class="studio-subcard">
+            <h3>Who Vouches for Whom (Trust Chain)</h3>
+            ${buildTrustChainHtml(sig)}
+          </div>
+          <div class="studio-subcard">
+            <h3>Certificate Lifetime</h3>
+            ${buildLifetimeHtml(rep, sig)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderAll() {
     renderQueue();
     renderActivePanel();
+    renderResultStudio();
   }
 
   function failAtStep(entry, stepIndex, report) {
@@ -318,6 +552,12 @@
     entry.pct = 2;
     entry.remainingSec = Math.ceil(TOTAL_STEP_MS / 1000);
     entry.report = null;
+    entry.validatedBlob = null;
+    entry.printing = false;
+    entry.previewPage = 0;
+    entry.previewLoading = false;
+    entry.previewPages = {};
+    entry.previewError = null;
     renderAll();
 
     // Smooth 1-second ticker updates bar & countdown in place without resetting CSS spinner
@@ -439,26 +679,69 @@
         entry.remainingSec = 0;
         entry.phase = "done";
         renderAll();
+        loadPreview(entry, 0);
+        if (entry.id === selectedId) {
+          setTimeout(() => {
+            resultStudio.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 150);
+        }
       }, nextAt)
     );
+  }
+
+  async function fetchValidatedBlob(entry) {
+    if (entry.validatedBlob) return entry.validatedBlob;
+    const fd = new FormData();
+    fd.append("file", entry.file);
+    if (entry.password) fd.append("password", entry.password);
+    const resp = await fetch("/api/display-copy", { method: "POST", body: fd });
+    if (!resp.ok) {
+      const errData = await resp.json().catch(() => ({}));
+      throw new Error(errData.detail || "Could not prepare validated PDF.");
+    }
+    const blob = await resp.blob();
+    entry.validatedBlob = blob;
+    return blob;
+  }
+
+  async function loadPreview(entry, pageIdx) {
+    if (entry.previewPages[pageIdx]) {
+      entry.previewPage = pageIdx;
+      renderResultStudio();
+      return;
+    }
+    entry.previewPage = pageIdx;
+    entry.previewLoading = true;
+    entry.previewError = null;
+    renderResultStudio();
+
+    try {
+      const fd = new FormData();
+      fd.append("file", entry.file);
+      if (entry.password) fd.append("password", entry.password);
+      fd.append("page", String(pageIdx));
+      const resp = await fetch("/api/preview", { method: "POST", body: fd });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        entry.previewError = data.detail || "Preview unavailable.";
+      } else {
+        entry.previewPages[data.page] = data.image_data_url;
+        entry.previewPage = data.page;
+      }
+    } catch (err) {
+      entry.previewError = `Preview error: ${err?.message || err}`;
+    } finally {
+      entry.previewLoading = false;
+      renderResultStudio();
+    }
   }
 
   async function downloadValidatedCopy(entry) {
     entry.downloading = true;
     renderAll();
 
-    const fd = new FormData();
-    fd.append("file", entry.file);
-    if (entry.password) fd.append("password", entry.password);
-
     try {
-      const resp = await fetch("/api/display-copy", { method: "POST", body: fd });
-      if (!resp.ok) {
-        const errData = await resp.json().catch(() => ({}));
-        alert(errData.detail || "Could not prepare validated PDF.");
-        return;
-      }
-      const blob = await resp.blob();
+      const blob = await fetchValidatedBlob(entry);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       const base = entry.file.name.replace(/\.pdf$/i, "");
@@ -468,9 +751,45 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+    } catch (err) {
+      alert(err?.message || "Could not prepare validated PDF.");
     } finally {
       entry.downloading = false;
       renderAll();
+    }
+  }
+
+  async function printValidatedCopy(entry) {
+    entry.printing = true;
+    renderResultStudio();
+
+    try {
+      const blob = await fetchValidatedBlob(entry);
+      const url = URL.createObjectURL(blob);
+      const iframe = document.createElement("iframe");
+      iframe.style.position = "fixed";
+      iframe.style.width = "0";
+      iframe.style.height = "0";
+      iframe.style.border = "0";
+      iframe.src = url;
+      document.body.appendChild(iframe);
+      iframe.onload = () => {
+        try {
+          iframe.contentWindow?.focus();
+          iframe.contentWindow?.print();
+        } catch {
+          window.open(url, "_blank", "noopener");
+        }
+        setTimeout(() => {
+          iframe.remove();
+          URL.revokeObjectURL(url);
+        }, 60000);
+      };
+    } catch (err) {
+      alert(err?.message || "Could not prepare print copy.");
+    } finally {
+      entry.printing = false;
+      renderResultStudio();
     }
   }
 
@@ -491,6 +810,12 @@
       pct: 2,
       remainingSec: Math.ceil(TOTAL_STEP_MS / 1000),
       downloading: false,
+      printing: false,
+      validatedBlob: null,
+      previewPage: 0,
+      previewLoading: false,
+      previewPages: {},
+      previewError: null,
       report: null,
       timers: [],
       ticker: null,
@@ -584,6 +909,45 @@
     if (dl) {
       const entry = entries.find((x) => x.id === dl.dataset.dlId);
       if (entry) downloadValidatedCopy(entry);
+      return;
+    }
+    if (e.target.closest("[data-jump-studio]")) {
+      resultStudio.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+
+  resultStudio.addEventListener("click", (e) => {
+    const dl = e.target.closest("[data-dl-id]");
+    if (dl) {
+      const entry = entries.find((x) => x.id === dl.dataset.dlId);
+      if (entry) downloadValidatedCopy(entry);
+      return;
+    }
+    const pr = e.target.closest("[data-print-id]");
+    if (pr) {
+      const entry = entries.find((x) => x.id === pr.dataset.printId);
+      if (entry) printValidatedCopy(entry);
+      return;
+    }
+    const prevBtn = e.target.closest("[data-prev-page]");
+    if (prevBtn) {
+      const entry = entries.find((x) => x.id === prevBtn.dataset.prevPage);
+      if (entry && entry.previewPage > 0) loadPreview(entry, entry.previewPage - 1);
+      return;
+    }
+    const nextBtn = e.target.closest("[data-next-page]");
+    if (nextBtn) {
+      const entry = entries.find((x) => x.id === nextBtn.dataset.nextPage);
+      const total = entry?.report?.page_count || 1;
+      if (entry && entry.previewPage < total - 1) loadPreview(entry, entry.previewPage + 1);
+      return;
+    }
+    if (e.target.closest("[data-studio-reset]")) {
+      entries.forEach(clearEntryTimers);
+      entries = [];
+      selectedId = null;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   });
 

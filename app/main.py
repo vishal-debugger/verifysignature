@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import os
 import re
 from pathlib import Path
@@ -12,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from fastapi.staticfiles import StaticFiles
 
 from app.issuers import ISSUERS, IssuerStatsStore, match_issuer
-from app.stamper import DisplayCopyError, generate_display_copy
+from app.stamper import DisplayCopyError, generate_display_copy, render_pdf_page_png
 from app.validator import CCATrustStore, validate_pdf
 
 MAX_FILE_BYTES = int(os.getenv("MAX_FILE_BYTES", str(25 * 1024 * 1024)))
@@ -220,4 +221,47 @@ async def display_copy_endpoint(
             "Content-Disposition": f"attachment; filename=\"{out_name}\"; filename*=UTF-8''{quote(out_name)}",
             "Cache-Control": "no-store",
         },
+    )
+
+
+@app.post("/api/preview")
+async def preview_endpoint(
+    file: UploadFile = File(...),
+    password: str | None = Form(None),
+    page: int = Form(0),
+) -> JSONResponse:
+    filename, pdf_bytes = await _read_upload_checked(file)
+    pw = password if password != "" else None
+    report = await validate_pdf(
+        pdf_bytes=pdf_bytes,
+        filename=filename,
+        password=pw,
+        trust_store=trust_store,
+    )
+    report_dict = report.to_dict()
+
+    if report.status == "password_required":
+        raise HTTPException(status_code=422, detail=report.message)
+    if not report.can_generate_display_copy:
+        raise HTTPException(status_code=400, detail=report.message)
+
+    try:
+        output_bytes = generate_display_copy(
+            pdf_bytes=pdf_bytes,
+            validation_report=report_dict,
+            password=pw,
+            max_pages=MAX_DISPLAY_PAGES,
+        )
+        png_bytes, page_count = render_pdf_page_png(output_bytes, page_index=page, dpi=140)
+    except DisplayCopyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    b64 = base64.b64encode(png_bytes).decode("ascii")
+    return JSONResponse(
+        {
+            "page": max(0, min(page, page_count - 1)),
+            "page_count": page_count,
+            "image_data_url": f"data:image/png;base64,{b64}",
+        },
+        headers={"Cache-Control": "no-store"},
     )

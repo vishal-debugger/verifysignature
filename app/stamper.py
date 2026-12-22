@@ -370,3 +370,21 @@ def generate_display_copy(
         return doc.tobytes(garbage=3, deflate=True)
     finally:
         doc.close()
+
+
+def render_pdf_page_png(
+    pdf_bytes: bytes,
+    page_index: int = 0,
+    dpi: int = 140,
+) -> tuple[bytes, int]:
+    """Render a single page of an unencrypted PDF into a crisp PNG preview."""
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    try:
+        total = doc.page_count
+        if total == 0:
+            raise DisplayCopyError("PDF has no pages to preview.")
+        safe_idx = max(0, min(page_index, total - 1))
+        pix = doc[safe_idx].get_pixmap(dpi=dpi, alpha=False)
+        return pix.tobytes("png"), total
+    finally:
+        doc.close()

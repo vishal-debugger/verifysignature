@@ -21,9 +21,10 @@ from pyhanko.pdf_utils.reader import PdfFileReader
 from pyhanko.pdf_utils.writer import copy_into_new_writer
 from pyhanko.sign import fields, signers
 
+import app.main as main_module
 from app.issuers import IssuerStatsStore, match_issuer
 from app.main import app
-from app.stamper import DisplayCopyError, generate_display_copy
+from app.stamper import DisplayCopyError, generate_display_copy, render_pdf_page_png
 from app.validator import CCATrustStore, validate_pdf
 
 
@@ -267,6 +268,10 @@ def test_valid_visible_signature_and_display_copy(tmp_path: Path):
     reader = PdfFileReader(io.BytesIO(display_bytes), strict=False)
     assert list(reader.embedded_signatures) == []
 
+    png_bytes, total_pages = render_pdf_page_png(display_bytes, page_index=0, dpi=120)
+    assert total_pages == 1
+    assert png_bytes.startswith(b"\x89PNG")
+
 
 def test_invisible_signature_display_copy(tmp_path: Path):
     signer, root_asn1 = _build_test_pki(tmp_path)
@@ -468,3 +473,34 @@ def test_issuer_matcher_and_stats(tmp_path: Path):
     mem_store = IssuerStatsStore(db_path=None)
     mem_store.record("gstn", passed=True)
     assert mem_store.get_all()["gstn"] == {"checked": 1, "passed": 1}
+
+
+def test_preview_endpoint(tmp_path: Path, monkeypatch):
+    client = TestClient(app)
+    unsigned = _make_blank_pdf("Unsigned Preview")
+    bad_resp = client.post(
+        "/api/preview",
+        files={"file": ("unsigned.pdf", unsigned, "application/pdf")},
+        data={"page": "0"},
+    )
+    assert bad_resp.status_code == 400
+
+    signer, root_asn1 = _build_test_pki(tmp_path)
+    signed_pdf = _sign_pdf(_make_blank_pdf("Trusted Preview"), signer, visible=True)
+    monkeypatch.setattr(
+        main_module.trust_store,
+        "roots",
+        [*main_module.trust_store.roots, root_asn1],
+    )
+
+    ok_resp = client.post(
+        "/api/preview",
+        files={"file": ("signed.pdf", signed_pdf, "application/pdf")},
+        data={"page": "0"},
+    )
+    assert ok_resp.status_code == 200
+    assert ok_resp.headers.get("cache-control") == "no-store"
+    payload = ok_resp.json()
+    assert payload["page"] == 0
+    assert payload["page_count"] == 1
+    assert payload["image_data_url"].startswith("data:image/png;base64,")
