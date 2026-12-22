@@ -64,6 +64,22 @@ sudo certbot --nginx -d verifysignature.in -d www.verifysignature.in
 
 ---
 
+## Option B (Recommended if using Cloudflare Tunnel like `myspeedpost.org`)
+If your Oracle VM runs `cloudflared` (no Nginx/ports 80/443), deploy with a dedicated Cloudflare Tunnel:
+1. In **Cloudflare → DNS → Records**, delete the placeholder `127.0.0.1` `A` records for `verifysignature.in` and `www`.
+2. In **Cloudflare Zero Trust → Networks → Tunnels → Create a tunnel** (`verifysignature`), copy the `TUNNEL_TOKEN`.
+3. Add two **Public Hostnames** in that tunnel:
+   - `verifysignature.in` → Type `HTTP`, URL `signvalidate:8000`
+   - `www.verifysignature.in` → Type `HTTP`, URL `signvalidate:8000`
+4. On the Oracle VM:
+   ```bash
+   echo "CLOUDFLARE_TUNNEL_TOKEN=<YOUR_TOKEN>" > /opt/verifysignature/.env
+   cd /opt/verifysignature
+   sudo docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d --build
+   ```
+
+---
+
 ## Step 5 — Auto-Deploy on `git push` (GitHub Actions)
 A workflow is already included at `.github/workflows/deploy.yml`.
 In your GitHub repo → **Settings → Secrets and variables → Actions**, add:
