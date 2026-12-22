@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supported Issuers — SignValidate | verifysignature.in</title>
+  <meta name="description" content="Directory of Indian government departments, boards, and portals whose digitally signed PDFs are verified by SignValidate against India's CCA trust hierarchy." />
+  <link rel="canonical" href="https://verifysignature.in/issuers" />
+  <meta property="og:url" content="https://verifysignature.in/issuers" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L4.5 5.6V11.8C4.5 16.55 7.7 20.85 12 22C16.3 20.85 19.5 16.55 19.5 11.8V5.6L12 2.5Z" fill="#1E3A8A"/>
+            <path d="M8.8 12.2L11 14.4L15.4 9.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>SignValidate</span>
+      </a>
+      <nav class="topbar-nav">
+        <a href="/" class="nav-link">Verify PDF</a>
+        <a href="/issuers" class="nav-link active">Issuers</a>
+        <a href="/#how-it-works" class="nav-link">How It Works</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="issuers-hero">
+      <div class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>India CCA Trust Directory</span>
+      </div>
+      <h1>Who signs India’s documents</h1>
+      <p class="hero-sub">
+        Central ministries, state e-District portals, tax authorities, and citizen identity agencies whose digital
+        signatures SignValidate checks — including where genuine copies come from and which portals use non-CCA certificates.
+      </p>
+
+      <div class="issuers-metrics">
+        <div class="metric-pill"><strong id="issuerCountMetric">–</strong> curated authorities &amp; portals</div>
+        <div class="metric-pill"><strong>CCA India 2022</strong> &amp; legacy roots supported</div>
+        <div class="metric-pill hidden" id="checkedCountPill"><strong id="checkedCountMetric">0</strong> verified here</div>
+      </div>
+    </section>
+
+    <section class="issuers-controls">
+      <input
+        id="issuerSearch"
+        type="search"
+        class="search-input"
+        placeholder="Search issuer, document, or state (e.g. e-Aadhaar, GST, Tamil Nadu, Form 16, Udyam)…"
+        aria-label="Search issuers"
+      />
+
+      <div class="filter-tabs" role="tablist" aria-label="Filter issuers by category">
+        <button class="filter-tab active" data-category="all" type="button">Everyone</button>
+        <button class="filter-tab" data-category="identity_transport" type="button">Identity &amp; Transport</button>
+        <button class="filter-tab" data-category="tax_business" type="button">Tax &amp; Business</button>
+        <button class="filter-tab" data-category="central" type="button">Central Govt</button>
+        <button class="filter-tab" data-category="state" type="button">States &amp; e-District</button>
+      </div>
+    </section>
+
+    <section id="issuersGrid" class="issuers-grid" aria-live="polite">
+      <p class="hero-sub">Loading directory…</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      SignValidate · verifysignature.in · Official India CCA Document Verification Directory
+    </div>
+  </footer>
+
+  <script src="/static/issuers.js"></script>
+</body>
+</html>

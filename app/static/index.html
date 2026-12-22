@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Signature Validation Online Free — Digital Signature &amp; Aadhaar Verify | SignValidate</title>
+  <meta name="description" content="Free online PDF signature validation for India. Verify digital signatures, run eSign verification, and complete Aadhaar signature verify against CCA India 2022 roots — then download a print-ready validated PDF copy." />
+  <meta name="keywords" content="pdf signature validation, digital signature verification, aadhar signature verify, validate signature in pdf online free, esign verification, pdf validate signature, pdf verify signature, signature validation in pdf" />
+  <link rel="canonical" href="https://verifysignature.in/" />
+  <meta property="og:title" content="PDF Signature Validation Online Free | SignValidate" />
+  <meta property="og:description" content="Validate Indian government PDF digital signatures (e-Aadhaar, PAN, DigiLocker, State e-District) in seconds and download a print-ready validated copy." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://verifysignature.in/" />
+  <meta property="og:site_name" content="SignValidate — verifysignature.in" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I validate signature in PDF online free without Adobe Acrobat?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Upload or drag and drop your signed PDF into SignValidate. The tool checks the cryptographic signature, verifies document integrity, matches the certificate against India's CCA 2022 trust hierarchy, and prepares a print-ready validated PDF copy for free."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does Aadhaar signature verify work for password-protected e-Aadhaar PDFs?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Upload your e-Aadhaar PDF and enter the 8-character password (first 4 letters of your name in CAPITALS plus your 4-digit birth year). SignValidate unlocks and verifies UIDAI's digital signature strictly in memory."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does my signed PDF show a yellow question mark in Chrome or Adobe?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Standard PDF readers do not pre-install India's Controller of Certifying Authorities (CCA India 2022) root certificates, so legitimate government signatures appear as 'Validity unknown'. SignValidate checks the official CCA chain and generates a validated printable copy."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are my Aadhaar, PAN, or government certificates stored on your server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Uploaded PDFs and passwords are processed strictly in volatile RAM during signature validation and discarded immediately after returning your result."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L4.5 5.6V11.8C4.5 16.55 7.7 20.85 12 22C16.3 20.85 19.5 16.55 19.5 11.8V5.6L12 2.5Z" fill="#1E3A8A"/>
+            <path d="M8.8 12.2L11 14.4L15.4 9.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>SignValidate</span>
+      </a>
+
+      <nav class="topbar-nav">
+        <a href="/" class="nav-link active">Verify PDF</a>
+        <a href="/issuers" class="nav-link">Issuers</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-band">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>India CCA 2022 Trust Verification · Memory-Only</span>
+        </div>
+        <h1>PDF Signature Validation Online Free</h1>
+        <p class="hero-lead">
+          Verify digital signatures on e-Aadhaar, PAN e-cards, DigiLocker downloads &amp; State e-District certificates against India’s official CCA trust hierarchy — and download a print-ready validated PDF copy.
+        </p>
+        <ul class="hero-points">
+          <li><span class="hero-tick">✓</span> Instant cryptographic check against CCA India 2022 roots</li>
+          <li><span class="hero-tick">✓</span> 100% private — PDFs &amp; passwords stay in RAM only</li>
+          <li><span class="hero-tick">✓</span> Works for password-locked e-Aadhaar &amp; multi-file batches</li>
+        </ul>
+      </div>
+
+      <div class="tool-card" aria-label="PDF Signature Validation Workspace">
+        <!-- View 1: Focused Upload Zone (Visible before upload) -->
+        <div id="uploadView">
+          <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drop your signed PDF here or select files">
+            <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple hidden />
+            <div class="upload-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                <path d="M14 3H7C5.89543 3 5 3.89543 5 5V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V8L14 3Z" stroke="#1E3A8A" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M14 3V8H19" stroke="#1E3A8A" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M9.5 14.5L11.2 16.2L14.8 12.6" stroke="#059669" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h2>Drop your signed PDF here</h2>
+            <span class="or-sep">or drag and drop one or many PDFs</span>
+            <button id="chooseBtn" type="button" class="btn-navy btn-lg">Select PDF File</button>
+            <p class="drop-hint">
+              e-Aadhaar · e-PAN · GST · Form 16 · DigiLocker · e-District<br/>
+              Up to 25 MB each<span class="desktop-only-hint"> · Tip: paste copied files with <kbd>Ctrl+V</kbd></span>
+            </p>
+          </div>
+        </div>
+
+        <!-- View 2: Full-Width Top-to-Bottom Verification Progress & Result (Visible after upload) -->
+        <div id="activeView" class="active-view hidden" aria-live="polite">
+          <div class="active-topbar">
+            <span id="queueStats" class="queue-stats">1 file</span>
+            <div class="active-top-actions">
+              <button id="addMoreBtn" type="button" class="btn-ghost btn-small">+ Add PDF</button>
+              <button id="clearAllBtn" type="button" class="queue-clear">Reset</button>
+            </div>
+          </div>
+
+          <div id="fileQueueList" class="file-queue-pills hidden"></div>
+          <div id="activePanel" class="active-panel"></div>
+
+          <button id="downloadAllBtn" type="button" class="btn-emerald hidden" style="margin-top:12px">
+            Download All Validated PDFs
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-content">
+
+    <!-- Step-by-Step Visual Guide with Real Screenshots (Directly Below Tool) -->
+    <section id="how-it-works" class="section-block">
+      <div class="section-head">
+        <h2>Step-by-Step Guide: How to Validate Signature in PDF Online Free</h2>
+        <p class="section-lead">
+          Whether you need quick <strong>Aadhaar signature verify</strong>, <strong>eSign verification</strong>, or full
+          <strong>signature validation in PDF</strong> without installing Adobe Acrobat, follow these 4 simple steps:
+        </p>
+      </div>
+
+      <div class="guide-grid">
+        <article class="guide-card">
+          <div class="guide-shot">
+            <img src="/static/images/step-1-upload.png" alt="Step 1: Upload signed PDF for PDF signature validation" loading="lazy" width="560" height="330" />
+          </div>
+          <div class="guide-body">
+            <span class="info-tag">STEP 01 · UPLOAD PDF</span>
+            <h3>Select or Drop Your Signed PDF</h3>
+            <p>
+              Click <strong>Select PDF File</strong>, drag and drop your document, or paste with <kbd>Ctrl+V</kbd>.
+              Works for e-Aadhaar, PAN e-cards, DigiLocker downloads, GST certificates, and state e-District PDFs up to 25 MB.
+            </p>
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-shot">
+            <img src="/static/images/step-2-unlock.png" alt="Step 2: Enter password for e-Aadhaar signature verify" loading="lazy" width="560" height="330" />
+          </div>
+          <div class="guide-body">
+            <span class="info-tag">STEP 02 · UNLOCK IF PROTECTED</span>
+            <h3>Unlock e-Aadhaar or Protected Files</h3>
+            <p>
+              If your document is encrypted (such as an <strong>Aadhaar signature verify</strong> check), enter the
+              8-character password (first 4 letters of your name in CAPITALS + birth year). Files are decrypted only in RAM.
+            </p>
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-shot">
+            <img src="/static/images/step-3-verifying.png" alt="Step 3: Live 5-step digital signature verification progress" loading="lazy" width="560" height="330" />
+          </div>
+          <div class="guide-body">
+            <span class="info-tag">STEP 03 · CCA TRUST CHECK</span>
+            <h3>Live Digital Signature &amp; eSign Verification</h3>
+            <p>
+              SignValidate runs cryptographic anti-tamper checks and verifies the signer’s certificate chain against
+              India’s official <strong>CCA India 2022</strong> and legacy roots to confirm the PDF has not been altered.
+            </p>
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-shot">
+            <img src="/static/images/step-4-before-after.png" alt="Step 4: Before yellow question mark vs validated PDF signature copy" loading="lazy" width="560" height="330" />
+          </div>
+          <div class="guide-body">
+            <span class="info-tag">STEP 04 · VALIDATED COPY</span>
+            <h3>Download Your Print-Ready Validated PDF</h3>
+            <p>
+              Click <strong>Download Validated PDF</strong> to get a clean copy with the yellow question mark replaced
+              by a verified signature stamp—ready for mobile viewers, browsers, and physical printouts.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Verification Transparency: Not Just a Tick -->
+    <section class="section-block" aria-labelledby="beyond-tick-heading">
+      <div class="section-head">
+        <span class="info-tag">HOW VERIFICATION ACTUALLY WORKS</span>
+        <h2 id="beyond-tick-heading">More Than Just a Tick — A Real Cryptographic Check</h2>
+        <p class="section-lead">
+          SignValidate never adds a stamp blindly. Every uploaded PDF passes strict mathematical and certificate-chain checks before a validated copy is ever unlocked.
+        </p>
+      </div>
+
+      <div class="trust-split">
+        <article class="trust-panel">
+          <div class="trust-panel-head">
+            <div>
+              <span class="trust-sub">EXAMPLE VERIFICATION SUMMARY</span>
+              <h3>What Every Check Confirms</h3>
+            </div>
+            <span class="badge badge-valid">✓ Authentic</span>
+          </div>
+
+          <ul class="check-breakdown">
+            <li>
+              <span class="chk-icon">✓</span>
+              <div>
+                <strong>Zero edits after signing</strong>
+                <span>We verify the cryptographic digest across the signed file—any modification fails instantly.</span>
+              </div>
+            </li>
+            <li>
+              <span class="chk-icon">✓</span>
+              <div>
+                <strong>Entire PDF covered</strong>
+                <span>Confirms the digital signature protects the whole document, not just one page or block.</span>
+              </div>
+            </li>
+            <li>
+              <span class="chk-icon">✓</span>
+              <div>
+                <strong>Chained to India’s CCA Root</strong>
+                <span>Traces who vouches for the signer through a licensed Certifying Authority up to <code>CCA India 2022</code>.</span>
+              </div>
+            </li>
+            <li>
+              <span class="chk-icon">✓</span>
+              <div>
+                <strong>Active certificate check</strong>
+                <span>Verifies certificate validity dates and flags documents whose certificate expired after signing.</span>
+              </div>
+            </li>
+            <li>
+              <span class="chk-icon">✓</span>
+              <div>
+                <strong>Validated copy only on pass</strong>
+                <span>If a PDF is unsigned, self-signed, or tampered with, download is blocked and a clear reason is shown.</span>
+              </div>
+            </li>
+          </ul>
+
+          <div class="chain-flow" aria-label="Example CCA Trust Chain">
+            <span class="chain-node">Issuing Dept (e.g., UIDAI)</span>
+            <span class="chain-arrow">→</span>
+            <span class="chain-node">Licensed Indian CA</span>
+            <span class="chain-arrow">→</span>
+            <span class="chain-node chain-root">CCA India 2022 Root</span>
+          </div>
+        </article>
+
+        <article class="trust-panel trust-panel-why">
+          <div class="why-badge" aria-hidden="true">? → ✓</div>
+          <h3>Why Default PDF Viewers Show a Yellow Question Mark</h3>
+          <p>
+            When you open a genuine e-Aadhaar, e-PAN, or state certificate in Chrome, mobile viewers, or Adobe Reader, you often see <em>“Validity Unknown”</em>. That does <strong>not</strong> mean your document is fake.
+          </p>
+          <p>
+            Global PDF readers only pre-install international root authorities and do not ship with India’s Controller of Certifying Authorities (<code>CCA India 2022</code> &amp; <code>CCA India 2022 SPL</code>) roots by default.
+          </p>
+          <p>
+            <strong>What SignValidate does differently:</strong> Our engine checks your file directly against India’s official CCA trust hierarchy first. Only when every cryptographic check succeeds do we prepare a clean, print-ready validated copy—while advising you to keep the original PDF for digital-only verification.
+          </p>
+          <div class="why-footer">
+            <a href="/issuers" class="issuer-link">See which Indian portals are CCA-trusted →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Supported Document Types (Natural Secondary Keywords Coverage) -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Documents Supported for Digital Signature Verification</h2>
+        <p class="section-lead">
+          Use SignValidate whenever you need fast <strong>PDF validate signature</strong> or <strong>PDF verify signature</strong> checks across Indian government portals.
+        </p>
+      </div>
+
+      <div class="docs-grid">
+        <article class="info-card">
+          <span class="info-tag">IDENTITY</span>
+          <h3>Aadhaar Signature Verify (UIDAI)</h3>
+          <p>
+            Validate password-protected e-Aadhaar PDFs and masked Aadhaar downloads directly against UIDAI’s CCA-issued signing certificate.
+          </p>
+        </article>
+        <article class="info-card">
+          <span class="info-tag">TAX &amp; BUSINESS</span>
+          <h3>e-PAN, ITR-V, Form 16 &amp; GST</h3>
+          <p>
+            Run instant <strong>signature validation in PDF</strong> for Income Tax e-PAN, TRACES Form 16, GST REG-06, and MCA incorporation certificates.
+          </p>
+        </article>
+        <article class="info-card">
+          <span class="info-tag">STATE PORTALS</span>
+          <h3>e-District &amp; DigiLocker PDFs</h3>
+          <p>
+            Verify caste, income, domicile, and birth/death certificates issued by Tamil Nadu, UP, Maharashtra, AP, Telangana, Rajasthan, and DigiLocker.
+          </p>
+        </article>
+      </div>
+
+      <div class="section-cta">
+        <a href="/issuers" class="btn-navy btn-link">Explore Full Indian Issuers Directory →</a>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section-block">
+      <div class="section-head">
+        <h2>Frequently Asked Questions</h2>
+        <p class="section-lead">Everything you need to know about online PDF signature validation and eSign verification.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>How do I validate signature in PDF online free without Adobe Acrobat?</summary>
+          <p>
+            Simply drop your signed PDF into the SignValidate box above. Our engine performs full cryptographic <strong>PDF signature validation</strong> against India’s CCA trust hierarchy and lets you download a validated PDF copy that displays cleanly on any computer, phone, or printout.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Why does my e-Aadhaar or certificate show a yellow question mark (“Validity unknown”)?</summary>
+          <p>
+            Adobe Reader and browser PDF viewers only bundle global root authorities and do not pre-trust India’s Controller of Certifying Authorities (<code>CCA India 2022</code> / <code>CCA India 2022 SPL</code>). Even genuine government PDFs appear unverified until checked against CCA roots.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>How does Aadhaar signature verify work for locked e-Aadhaar files?</summary>
+          <p>
+            When you upload an e-Aadhaar PDF, SignValidate pauses at Step 1 and asks for the 8-character password (first 4 letters of your name in CAPITALS + birth year, e.g. <code>RAVI1995</code>). Your password and PDF are never written to disk.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>What happens if someone edited or tampered with the PDF?</summary>
+          <p>
+            During Step 3 (anti-tamper integrity check), we verify the embedded cryptographic digest across the entire signed byte range. If even a single character or number was modified after signing, validation fails immediately and no validated copy is generated.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Is the downloaded validated PDF identical to the original cryptographic file?</summary>
+          <p>
+            The validated copy is a print-ready display copy created strictly after cryptographic verification passes, so the signature status remains visible on any device or printout. Always keep your original government PDF alongside it whenever digital-only re-verification is required.
+          </p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      SignValidate · verifysignature.in · Free Online PDF Signature Validation · Checked against India’s CCA trust hierarchy
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

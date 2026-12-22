@@ -1,0 +1,218 @@
+"""FastAPI application for in-memory Indian CCA PDF signature validation."""
+
+from __future__ import annotations
+
+import os
+import re
+from pathlib import Path
+from urllib.parse import quote
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.staticfiles import StaticFiles
+
+from app.issuers import ISSUERS, IssuerStatsStore, match_issuer
+from app.stamper import DisplayCopyError, generate_display_copy
+from app.validator import CCATrustStore, validate_pdf
+
+MAX_FILE_BYTES = int(os.getenv("MAX_FILE_BYTES", str(25 * 1024 * 1024)))
+MAX_DISPLAY_PAGES = int(os.getenv("MAX_DISPLAY_PAGES", "50"))
+SITE_URL = os.getenv("SITE_URL", "https://verifysignature.in").rstrip("/")
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+trust_store = CCATrustStore()
+issuer_stats = IssuerStatsStore()
+
+app = FastAPI(
+    title="SignValidate India",
+    description="Validate Indian government PDF digital signatures against CCA India trust hierarchy.",
+    version="1.0.0",
+)
+
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+def _safe_download_name(original_name: str) -> str:
+    stem = Path(original_name or "document").stem
+    cleaned = re.sub(r"[^A-Za-z0-9._ -]+", "_", stem).strip(" ._") or "document"
+    return f"{cleaned}_verified.pdf"
+
+
+async def _read_upload_checked(file: UploadFile) -> tuple[str, bytes]:
+    filename = file.filename or "document.pdf"
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await file.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > MAX_FILE_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File exceeds the {MAX_FILE_BYTES // (1024 * 1024)} MB limit.",
+            )
+        chunks.append(chunk)
+    data = b"".join(chunks)
+    if not data:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+    return filename, data
+
+
+@app.get("/", include_in_schema=False)
+async def index() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/issuers", include_in_schema=False)
+async def issuers_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "issuers.html")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+async def robots_txt() -> PlainTextResponse:
+    body = f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"
+    return PlainTextResponse(body)
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+async def sitemap_xml() -> Response:
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>{SITE_URL}/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/issuers</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+</urlset>
+"""
+    return Response(content=xml, media_type="application/xml")
+
+
+@app.get("/api/issuers")
+async def list_issuers() -> JSONResponse:
+    stats = issuer_stats.get_all()
+    items = [entry.to_dict(stats.get(entry.id)) for entry in ISSUERS]
+    total_checked = sum(s.get("checked", 0) for s in stats.values())
+    return JSONResponse(
+        {
+            "issuers": items,
+            "total_issuers": len(items),
+            "total_checked": total_checked,
+        }
+    )
+
+
+@app.get("/api/health")
+async def health() -> JSONResponse:
+    return JSONResponse(
+        {
+            "status": "ok",
+            "roots_loaded": len(trust_store.roots),
+            "intermediates_loaded": len(trust_store.intermediates),
+            "max_file_mb": MAX_FILE_BYTES // (1024 * 1024),
+            "max_display_pages": MAX_DISPLAY_PAGES,
+        }
+    )
+
+
+@app.get("/api/roots")
+async def list_roots() -> JSONResponse:
+    return JSONResponse(
+        {
+            "roots": [
+                {
+                    "common_name": r.common_name,
+                    "organization": r.organization,
+                    "valid_from": r.valid_from,
+                    "valid_to": r.valid_to,
+                    "sha256": r.sha256,
+                    "is_active_2022": r.is_active_2022,
+                }
+                for r in trust_store.root_infos
+            ],
+            "intermediates_count": len(trust_store.intermediates),
+        }
+    )
+
+
+@app.post("/api/validate")
+async def validate_endpoint(
+    file: UploadFile = File(...),
+    password: str | None = Form(None),
+) -> JSONResponse:
+    filename, pdf_bytes = await _read_upload_checked(file)
+    pw = password if password != "" else None
+    report = await validate_pdf(
+        pdf_bytes=pdf_bytes,
+        filename=filename,
+        password=pw,
+        trust_store=trust_store,
+    )
+    report_dict = report.to_dict()
+
+    matched_issuer = None
+    for sig in report.signatures:
+        m = match_issuer(sig.signer_name, sig.signer_org, sig.issuer_name)
+        if m is not None:
+            issuer_stats.record(
+                m.id,
+                passed=bool(sig.intact and (sig.valid or sig.valid_at_signing_time)),
+            )
+            if matched_issuer is None:
+                matched_issuer = {
+                    "id": m.id,
+                    "short_name": m.short_name,
+                    "official_domain": m.official_domain,
+                    "official_url": m.official_url,
+                }
+
+    report_dict["recognized_issuer"] = matched_issuer
+    return JSONResponse(report_dict)
+
+
+@app.post("/api/display-copy")
+async def display_copy_endpoint(
+    file: UploadFile = File(...),
+    password: str | None = Form(None),
+) -> Response:
+    filename, pdf_bytes = await _read_upload_checked(file)
+    pw = password if password != "" else None
+    report = await validate_pdf(
+        pdf_bytes=pdf_bytes,
+        filename=filename,
+        password=pw,
+        trust_store=trust_store,
+    )
+    report_dict = report.to_dict()
+
+    if report.status == "password_required":
+        raise HTTPException(status_code=422, detail=report.message)
+    if not report.can_generate_display_copy:
+        raise HTTPException(status_code=400, detail=report.message)
+
+    try:
+        output_bytes = generate_display_copy(
+            pdf_bytes=pdf_bytes,
+            validation_report=report_dict,
+            password=pw,
+            max_pages=MAX_DISPLAY_PAGES,
+        )
+    except DisplayCopyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    out_name = _safe_download_name(filename)
+    return Response(
+        content=output_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename=\"{out_name}\"; filename*=UTF-8''{quote(out_name)}",
+            "Cache-Control": "no-store",
+        },
+    )
