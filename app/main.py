@@ -25,7 +25,7 @@ trust_store = CCATrustStore()
 issuer_stats = IssuerStatsStore()
 
 app = FastAPI(
-    title="SignValidate India",
+    title="VerifySignature India",
     description="Validate Indian government PDF digital signatures against CCA India trust hierarchy.",
     version="1.0.0",
 )
@@ -68,6 +68,11 @@ async def index() -> FileResponse:
 @app.get("/issuers", include_in_schema=False)
 async def issuers_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "issuers.html")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon_ico() -> FileResponse:
+    return FileResponse(STATIC_DIR / "favicon.ico", media_type="image/x-icon")
 
 
 @app.get("/robots.txt", include_in_schema=False)

@@ -1,4 +1,4 @@
-# SignValidate India
+# VerifySignature India
 
 Validate Indian government PDF digital signatures (e-Aadhaar, state e-District certificates, DigiLocker, e-PAN) against India's official **CCA (Controller of Certifying Authorities)** trust hierarchy (`CCA India 2022`, `CCA India 2022 SPL`, and legacy CCA roots), and generate clean **display copies** with a permanent vector green tick visible on any computer or printout.
 

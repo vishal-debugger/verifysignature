@@ -1,4 +1,4 @@
-"""Generate crisp, high-DPI step-by-step guide screenshots matching SignValidate's live UI."""
+"""Generate crisp, high-DPI step-by-step guide screenshots matching VerifySignature's live UI."""
 
 from __future__ import annotations
 
@@ -216,7 +216,7 @@ def make_step4_before_after() -> None:
     s.commit()
 
     page.insert_text((left.x0 + 14, left.y0 + 22), "BEFORE (Default Viewer)", fontsize=9, fontname="hebo", color=AMBER)
-    page.insert_text((right.x0 + 14, right.y0 + 22), "AFTER (SignValidate Copy)", fontsize=9, fontname="hebo", color=EMERALD)
+    page.insert_text((right.x0 + 14, right.y0 + 22), "AFTER (VerifySignature Copy)", fontsize=9, fontname="hebo", color=EMERALD)
 
     # Left simulated unverified signature box
     lbox = fitz.Rect(left.x0 + 16, left.y0 + 38, left.x1 - 16, left.y0 + 132)
@@ -240,7 +240,7 @@ def make_step4_before_after() -> None:
         color=MUTED,
     )
 
-    # Right REAL rendered SignValidate signature box using our actual stamper functions!
+    # Right REAL rendered VerifySignature signature box using our actual stamper functions!
     rbox = fitz.Rect(right.x0 + 16, right.y0 + 38, right.x1 - 16, right.y0 + 132)
     rs = page.new_shape()
     rs.draw_rect(rbox)

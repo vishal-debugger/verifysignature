@@ -101,7 +101,7 @@ def main() -> None:
     intermediates_dir.mkdir(exist_ok=True)
 
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) SignValidateCertFetcher/1.0"
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) VerifySignatureCertFetcher/1.0"
     }
 
     with httpx.Client(headers=headers, follow_redirects=True, timeout=25.0, verify=True) as client:

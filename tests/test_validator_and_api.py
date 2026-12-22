@@ -396,7 +396,7 @@ def test_api_endpoints(tmp_path: Path):
 
     home = client.get("/")
     assert home.status_code == 200
-    assert "SignValidate" in home.text
+    assert "VerifySignature" in home.text
 
     health = client.get("/api/health").json()
     assert health["status"] == "ok"
@@ -431,6 +431,9 @@ def test_api_endpoints(tmp_path: Path):
     assert sitemap.status_code == 200
     assert "https://verifysignature.in/" in sitemap.text
     assert "https://verifysignature.in/issuers" in sitemap.text
+
+    assert client.get("/favicon.ico").status_code == 200
+    assert client.get("/static/images/favicon.svg").status_code == 200
 
     issuers_json = client.get("/api/issuers")
     assert issuers_json.status_code == 200
