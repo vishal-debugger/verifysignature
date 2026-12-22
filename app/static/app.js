@@ -1,4 +1,5 @@
 (() => {
+  const heroBand = document.querySelector(".hero-band");
   const uploadView = document.getElementById("uploadView");
   const activeView = document.getElementById("activeView");
   const dropZone = document.getElementById("dropZone");
@@ -111,7 +112,11 @@
     downloadAllBtn.classList.toggle("hidden", readyCount < 2);
     fileQueueList.classList.toggle("hidden", entries.length < 2);
 
-    fileQueueList.innerHTML = entries
+    fileQueueList.innerHTML = renderQueuePillsHtml();
+  }
+
+  function renderQueuePillsHtml() {
+    return entries
       .map((e) => {
         const isActive = e.id === selectedId;
         return `
@@ -423,7 +428,13 @@
 
   function renderResultStudio() {
     const entry = entries.find((e) => e.id === selectedId);
-    if (!entry || entry.phase !== "done" || !entry.report?.can_generate_display_copy) {
+    const showStudio = Boolean(
+      entry && entry.phase === "done" && entry.report?.can_generate_display_copy
+    );
+    if (heroBand) {
+      heroBand.classList.toggle("hidden", showStudio);
+    }
+    if (!showStudio) {
       resultStudio.classList.add("hidden");
       resultStudio.innerHTML = "";
       return;
@@ -446,6 +457,11 @@
       previewBody = `<img src="${previewImg}" alt="Validated PDF page ${curPage + 1} preview" />`;
     }
 
+    const batchBarHtml =
+      entries.length > 1
+        ? `<div class="studio-queue">${renderQueuePillsHtml()}</div>`
+        : "";
+
     resultStudio.classList.remove("hidden");
     resultStudio.innerHTML = `
       <div class="studio-card">
@@ -459,9 +475,11 @@
           </div>
           <div class="studio-bar-actions">
             <span class="${isActive ? "studio-pill-ok" : "studio-pill-warn"}">${escapeHtml(trustAnchor)}</span>
+            <button type="button" class="btn-hero-ghost" data-studio-add="1">+ Add PDF</button>
             <button type="button" class="btn-hero-ghost" data-studio-reset="1">Verify Another PDF</button>
           </div>
         </div>
+        ${batchBarHtml}
 
         <div class="studio-grid">
           <div class="studio-left">
@@ -681,9 +699,7 @@
         renderAll();
         loadPreview(entry, 0);
         if (entry.id === selectedId) {
-          setTimeout(() => {
-            resultStudio.scrollIntoView({ behavior: "smooth", block: "start" });
-          }, 150);
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
       }, nextAt)
     );
@@ -917,6 +933,33 @@
   });
 
   resultStudio.addEventListener("click", (e) => {
+    const rm = e.target.closest("[data-remove-id]");
+    if (rm) {
+      e.stopPropagation();
+      const id = rm.dataset.removeId;
+      const target = entries.find((x) => x.id === id);
+      if (target) clearEntryTimers(target);
+      entries = entries.filter((x) => x.id !== id);
+      if (selectedId === id) {
+        selectedId = entries[0]?.id || null;
+      }
+      renderAll();
+      return;
+    }
+    const pill = e.target.closest("[data-entry-id]");
+    if (pill) {
+      selectedId = pill.dataset.entryId;
+      renderAll();
+      const chosen = entries.find((x) => x.id === selectedId);
+      if (chosen && chosen.phase === "done" && chosen.report?.can_generate_display_copy && !chosen.previewPages?.[chosen.previewPage || 0]) {
+        loadPreview(chosen, chosen.previewPage || 0);
+      }
+      return;
+    }
+    if (e.target.closest("[data-studio-add]")) {
+      fileInput.click();
+      return;
+    }
     const dl = e.target.closest("[data-dl-id]");
     if (dl) {
       const entry = entries.find((x) => x.id === dl.dataset.dlId);

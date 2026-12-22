@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -32,6 +32,17 @@ app = FastAPI(
 )
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+@app.middleware("http")
+async def add_cache_revalidation_headers(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path in {"/", "/issuers"} or path.endswith((".js", ".css")):
+        response.headers.setdefault(
+            "Cache-Control", "public, max-age=0, must-revalidate"
+        )
+    return response
 
 
 def _safe_download_name(original_name: str) -> str:
