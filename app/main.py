@@ -34,11 +34,22 @@ app = FastAPI(
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
+STATIC_PAGES = {
+    "/": "index.html",
+    "/issuers": "issuers.html",
+    "/about": "about.html",
+    "/privacy-policy": "privacy-policy.html",
+    "/terms": "terms.html",
+    "/disclaimer": "disclaimer.html",
+    "/contact": "contact.html",
+}
+
+
 @app.middleware("http")
 async def add_cache_revalidation_headers(request: Request, call_next):
     response = await call_next(request)
     path = request.url.path
-    if path in {"/", "/issuers"} or path.endswith((".js", ".css")):
+    if path in STATIC_PAGES or path.endswith((".js", ".css")):
         response.headers.setdefault(
             "Cache-Control", "public, max-age=0, must-revalidate"
         )
@@ -82,6 +93,31 @@ async def issuers_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "issuers.html")
 
 
+@app.get("/about", include_in_schema=False)
+async def about_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "about.html")
+
+
+@app.get("/privacy-policy", include_in_schema=False)
+async def privacy_policy_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "privacy-policy.html")
+
+
+@app.get("/terms", include_in_schema=False)
+async def terms_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "terms.html")
+
+
+@app.get("/disclaimer", include_in_schema=False)
+async def disclaimer_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "disclaimer.html")
+
+
+@app.get("/contact", include_in_schema=False)
+async def contact_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "contact.html")
+
+
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon_ico() -> FileResponse:
     return FileResponse(STATIC_DIR / "favicon.ico", media_type="image/x-icon")
@@ -106,6 +142,31 @@ async def sitemap_xml() -> Response:
     <loc>{SITE_URL}/issuers</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/privacy-policy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/terms</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/disclaimer</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/contact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
 </urlset>
 """

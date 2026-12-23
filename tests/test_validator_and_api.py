@@ -436,6 +436,12 @@ def test_api_endpoints(tmp_path: Path):
     assert sitemap.status_code == 200
     assert "https://verifysignature.in/" in sitemap.text
     assert "https://verifysignature.in/issuers" in sitemap.text
+    for slug in ("/about", "/privacy-policy", "/terms", "/disclaimer", "/contact"):
+        assert f"https://verifysignature.in{slug}" in sitemap.text
+        page_resp = client.get(slug)
+        assert page_resp.status_code == 200
+        assert "Privacy Policy" in page_resp.text
+        assert "support@verifysignature.in" in page_resp.text
 
     assert client.get("/favicon.ico").status_code == 200
     assert client.get("/static/images/favicon.svg").status_code == 200
