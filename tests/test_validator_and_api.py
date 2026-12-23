@@ -401,7 +401,19 @@ def test_api_endpoints(tmp_path: Path):
 
     home = client.get("/")
     assert home.status_code == 200
-    assert "VerifySignature" in home.text
+    assert "Verify Signature in PDF Online Free | Aadhaar &amp; CCA Check" in home.text
+
+    redir_www = client.get("/", headers={"host": "www.verifysignature.in"}, follow_redirects=False)
+    assert redir_www.status_code == 301
+    assert redir_www.headers["location"] == "https://verifysignature.in/"
+
+    redir_http = client.get(
+        "/blog?src=test",
+        headers={"host": "verifysignature.in", "cf-visitor": '{"scheme":"http"}'},
+        follow_redirects=False,
+    )
+    assert redir_http.status_code == 301
+    assert redir_http.headers["location"] == "https://verifysignature.in/blog?src=test"
 
     health = client.get("/api/health").json()
     assert health["status"] == "ok"

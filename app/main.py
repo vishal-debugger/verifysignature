@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app.issuers import ISSUERS, IssuerStatsStore, match_issuer
@@ -50,11 +50,29 @@ STATIC_PAGES = {
 
 @app.middleware("http")
 async def add_cache_revalidation_headers(request: Request, call_next):
-    response = await call_next(request)
     path = request.url.path
+    host = (request.headers.get("host") or "").split(":")[0].lower()
+    cf_visitor = (request.headers.get("cf-visitor") or "").lower()
+    xf_proto = (request.headers.get("x-forwarded-proto") or "").lower()
+    is_http = '"http"' in cf_visitor or xf_proto == "http"
+
+    if (
+        request.method in {"GET", "HEAD"}
+        and path != "/api/health"
+        and host in {"verifysignature.in", "www.verifysignature.in"}
+        and (host == "www.verifysignature.in" or is_http)
+    ):
+        qs = f"?{request.url.query}" if request.url.query else ""
+        return RedirectResponse(url=f"{SITE_URL}{path}{qs}", status_code=301)
+
+    response = await call_next(request)
     if path in STATIC_PAGES or path.endswith((".js", ".css")):
         response.headers.setdefault(
             "Cache-Control", "public, max-age=0, must-revalidate"
+        )
+    if host == "verifysignature.in" and not is_http:
+        response.headers.setdefault(
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
         )
     return response
 
