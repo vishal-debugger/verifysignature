@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About VerifySignature — India CCA PDF Signature Validator</title>
-  <meta name="description" content="Learn how VerifySignature verifies Indian government PDF digital signatures against CCA India 2022 root certificates strictly in memory without storing files." />
+  <meta name="description" content="Learn how VerifySignature validates Indian government PDF digital signatures against CCA India 2022 root certificates strictly in memory with zero document storage." />
   <link rel="canonical" href="https://verifysignature.in/about" />
   <meta property="og:title" content="About VerifySignature | verifysignature.in" />
-  <meta property="og:description" content="Independent online utility for validating Indian CCA PDF digital signatures strictly in server RAM." />
+  <meta property="og:description" content="How VerifySignature checks e-Aadhaar, PAN, DigiLocker, and State e-District PDF signatures against India's CCA roots in volatile RAM." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://verifysignature.in/about" />
   <meta property="og:image" content="https://verifysignature.in/static/images/icon-512.png" />
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261223a" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261223b" />
 </head>
 <body>
   <header class="topbar">
@@ -58,34 +58,65 @@
           <h1>About VerifySignature</h1>
           <div class="legal-meta">
             <span class="legal-badge">verifysignature.in</span>
-            <span>Independent Indian CCA PDF Validation Tool</span>
+            <span>Independent India CCA PDF Verification Utility</span>
           </div>
         </header>
 
         <div class="legal-callout">
-          <strong>Our Mission:</strong> Make cryptographic verification of Indian digitally signed PDFs (e-Aadhaar, PAN, DigiLocker, GST, and State e-District certificates) accessible in any browser — without installing desktop trust stores or risking document storage.
+          <strong>Our Mission:</strong> Make real cryptographic verification of Indian digitally signed PDFs simple, fast, and private on every phone and browser — without forcing users to install Windows desktop plugins or trust certificates by hand.
         </div>
 
+        <nav class="legal-toc" aria-label="Table of contents">
+          <p class="legal-toc-title">On This Page</p>
+          <ol>
+            <li><a href="#problem">1. Why We Built VerifySignature</a></li>
+            <li><a href="#methodology">2. How Our 5-Stage Engine Works</a></li>
+            <li><a href="#who-uses">3. Who Uses VerifySignature</a></li>
+            <li><a href="#privacy-model">4. Zero-Storage Privacy Model</a></li>
+            <li><a href="#free-access">5. Why It Is Free &amp; Sustainability</a></li>
+            <li><a href="#get-in-touch">6. Independence &amp; Contact</a></li>
+          </ol>
+        </nav>
+
         <div class="legal-prose">
-          <h2>Why VerifySignature Exists</h2>
+          <h2 id="problem">1. Why We Built VerifySignature</h2>
           <p>
-            Every day across India, citizens, CSC operators, employers, and institutions download digitally signed PDFs such as e-Aadhaar cards, e-PAN letters, Income Tax forms, and state domicile or caste certificates. Yet when opened in standard PDF viewers or mobile browsers, those genuine documents frequently display a yellow question mark reading <em>“Validity unknown”</em>.
+            Across India, citizens receive vital legal and identity records as digitally signed PDFs — e-Aadhaar cards, Income Tax e-PAN letters, TRACES Form 16 certificates, GST registration certificates, DigiLocker records, and state e-District caste or income certificates. Yet opening those authentic files on Android, iOS, Chrome, or even Adobe Reader typically displays a yellow question mark reading <em>“Signature Validity Unknown”</em>.
           </p>
           <p>
-            This happens because global software vendors do not pre-trust India’s Controller of Certifying Authorities (<strong>CCA India 2022</strong>, <strong>CCA India 2022 SPL</strong>, and earlier CCA/NIC root anchors) out of the box. VerifySignature bridges that gap online using real cryptographic validation against official CCA India certificate chains.
+            That warning happens because international software vendors do not pre-trust India’s Controller of Certifying Authorities (<strong>CCA India 2022</strong>, <strong>CCA India 2022 SPL</strong>, and legacy CCA/NIC roots). People often lose hours trying to configure custom certificate stores on Windows just to print one valid document. VerifySignature removes that hurdle in seconds.
           </p>
 
-          <h2>How Our Verification Engine Works</h2>
+          <h2 id="methodology">2. Our 5-Stage Verification Methodology</h2>
+          <p>
+            Unlike superficial stamp tools, VerifySignature runs real cryptographic validation before allowing any validated PDF download:
+          </p>
           <ul>
-            <li><strong>Full Cryptographic Integrity:</strong> We inspect embedded CMS/PKCS#7 signatures and verify the signed PDF byte range so tampered or edited files are immediately rejected.</li>
-            <li><strong>India CCA Trust Hierarchy:</strong> Each signer certificate and intermediate CA is validated against official root certificates published under India’s Information Technology Act framework.</li>
-            <li><strong>Memory-Only Security Architecture:</strong> Uploaded PDFs and optional decryption passwords stay strictly in volatile server RAM during processing and are discarded immediately after returning your result.</li>
-            <li><strong>Print-Ready Validated Copy:</strong> Only after cryptographic verification succeeds does VerifySignature render a clean, flattened validated PDF copy suitable for reliable printing and offline review.</li>
+            <li><strong>Stage 1 — Structure &amp; Encryption Inspection:</strong> Inspects PDF structure in RAM and securely prompts for passwords on protected files (such as UIDAI e-Aadhaar) without logging credentials.</li>
+            <li><strong>Stage 2 — Embedded CMS/PKCS#7 Extraction:</strong> Reads embedded digital signature dictionaries and signer X.509 certificates directly from the PDF.</li>
+            <li><strong>Stage 3 — Byte-Range Anti-Tamper Check:</strong> Verifies cryptographic message digests across the entire signed byte range so edited or tampered files fail immediately.</li>
+            <li><strong>Stage 4 — India CCA Trust Chain Building:</strong> Constructs the full signer-to-intermediate-to-root certificate path against bundled official CCA India 2022, 2022 SPL, 2014/2015, and NIC trust anchors.</li>
+            <li><strong>Stage 5 — Print-Ready Display Rendering:</strong> Only after stages 1–4 succeed does the engine render an interactive page preview and allow downloading or printing a clean validated copy.</li>
           </ul>
 
-          <h2>Independence &amp; Transparency</h2>
+          <h2 id="who-uses">3. Who Uses VerifySignature</h2>
           <p>
-            VerifySignature (<code>verifysignature.in</code>) is an independent software utility. We are not affiliated with UIDAI, CCA, Income Tax Department, GSTN, NIC, DigiLocker, or any central or state government authority. To explore the portals and authorities whose certificates we recognize, visit our <a href="/issuers">Supported Issuers Directory</a>, or reach out via our <a href="/contact">Contact page</a>.
+            VerifySignature is built for everyday Indian citizens downloading e-Aadhaar or e-PAN on smartphones, Common Service Centre (CSC / e-Mitra) operators printing verified certificates for applicants, HR teams reviewing candidate documents, and tax/GST practitioners verifying client PDFs.
+          </p>
+
+          <h2 id="privacy-model">4. Privacy-First Engineering</h2>
+          <p>
+            Because official PDFs carry sensitive personal information, our service runs inside an isolated read-only container with zero disk persistence for uploads, zero document logging, and offline CCA chain verification so external CAs never see what you check. Review full details in our <a href="/privacy-policy">Privacy Policy</a>.
+          </p>
+
+          <h2 id="free-access">5. Keeping VerifySignature Free</h2>
+          <p>
+            VerifySignature is completely free to use with no paywalls or mandatory registration. To cover cloud compute, bandwidth, and maintenance, the website may display clean, non-intrusive advertising (such as Google AdSense) alongside documentation and tool workflows.
+          </p>
+
+          <h2 id="get-in-touch">6. Independence &amp; Contact</h2>
+          <p>
+            VerifySignature (<code>verifysignature.in</code>) is an independent software project and is not affiliated with UIDAI, CCA, or any government body. You can browse supported portals in our <a href="/issuers">Issuers Directory</a>, read our <a href="/disclaimer">Disclaimer</a>, or contact us via <a href="/contact">/contact</a>.
           </p>
         </div>
       </article>

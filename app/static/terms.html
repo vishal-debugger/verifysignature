@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Terms of Service — VerifySignature | verifysignature.in</title>
-  <meta name="description" content="Terms of Service for using VerifySignature online PDF digital signature validation and print-ready validated display copy generation." />
+  <meta name="description" content="Terms of Service for VerifySignature (verifysignature.in): rules governing cryptographic PDF signature checks, print-ready validated copies, usage limits, advertising, and Indian law." />
   <link rel="canonical" href="https://verifysignature.in/terms" />
   <meta property="og:title" content="Terms of Service | VerifySignature" />
-  <meta property="og:description" content="Read the Terms of Service governing PDF digital signature validation on VerifySignature (verifysignature.in)." />
+  <meta property="og:description" content="Read the Terms of Service governing PDF digital signature validation and validated PDF copies on VerifySignature." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://verifysignature.in/terms" />
   <meta property="og:image" content="https://verifysignature.in/static/images/icon-512.png" />
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261223a" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261223b" />
 </head>
 <body>
   <header class="topbar">
@@ -57,47 +57,85 @@
         <header class="legal-header">
           <h1>Terms of Service</h1>
           <div class="legal-meta">
-            <span class="legal-badge">Effective: December 23, 2026</span>
+            <span class="legal-badge">Last Updated: December 23, 2026</span>
+            <span class="legal-badge">Governing Law: India</span>
             <span>VerifySignature (verifysignature.in)</span>
           </div>
         </header>
 
+        <nav class="legal-toc" aria-label="Table of contents">
+          <p class="legal-toc-title">On This Page</p>
+          <ol>
+            <li><a href="#acceptance">1. Acceptance &amp; Eligibility</a></li>
+            <li><a href="#service">2. Verification Service Scope</a></li>
+            <li><a href="#display-copy">3. Validated Copy vs. Original PDF</a></li>
+            <li><a href="#acceptable-use">4. Acceptable Use &amp; Fair Limits</a></li>
+            <li><a href="#ip">5. Intellectual Property &amp; Marks</a></li>
+            <li><a href="#ads">6. Advertising &amp; Free Access</a></li>
+            <li><a href="#liability">7. Warranties &amp; Liability</a></li>
+            <li><a href="#governing">8. Changes &amp; Governing Law</a></li>
+          </ol>
+        </nav>
+
         <div class="legal-prose">
-          <h2>1. Acceptance of Terms</h2>
+          <h2 id="acceptance">1. Acceptance of Terms &amp; Eligibility</h2>
           <p>
-            By accessing or using VerifySignature (<code>https://verifysignature.in</code>), you agree to be bound by these Terms of Service and our <a href="/privacy-policy">Privacy Policy</a> and <a href="/disclaimer">Disclaimer</a>. If you do not agree, please discontinue use of this website.
+            Welcome to <strong>VerifySignature</strong> (<a href="https://verifysignature.in/">https://verifysignature.in</a>). By accessing our web pages, uploading any PDF document, viewing our issuers directory, or downloading a validated display copy, you agree to be bound by these Terms of Service along with our <a href="/privacy-policy">Privacy Policy</a> and <a href="/disclaimer">Disclaimer</a>. If you use this service on behalf of an organization, cyber-cafe, Common Service Centre (CSC), or institution, you represent that you have authorization to bind that entity to these Terms.
           </p>
 
-          <h2>2. Description of Service</h2>
+          <h2 id="service">2. Nature of the Verification Service</h2>
           <p>
-            VerifySignature provides a free technical utility that validates embedded cryptographic digital signatures in PDF documents against India’s Controller of Certifying Authorities (CCA) trust store and generates print-ready validated display copies when cryptographic verification succeeds.
+            VerifySignature provides an automated, memory-only technical tool designed to help users verify CMS/PKCS#7 PDF digital signatures against bundled Controller of Certifying Authorities (CCA India) trust anchors—including <code>CCA India 2022</code>, <code>CCA India 2022 SPL</code>, legacy CCA roots, and official NIC roots.
+          </p>
+          <p>
+            You expressly acknowledge that VerifySignature is an <strong>independent software utility</strong> and is not an official government portal, Certifying Authority under the Information Technology Act, 2000, or legal notary service.
           </p>
 
-          <h2>3. Original Signed PDFs vs. Validated Display Copies</h2>
-          <ul>
-            <li>A <strong>Validated PDF copy</strong> generated by VerifySignature is a flattened display/print copy created strictly <em>after</em> our engine verifies the cryptographic integrity and CCA trust chain of your uploaded file.</li>
-            <li>VerifySignature <strong>never</strong> produces a validated display copy for unsigned, tampered, or untrusted files.</li>
-            <li>Because a print-ready copy flattens interactive signature annotations for clean cross-device printing, you must always retain your <strong>original digitally signed PDF</strong> when any authority or verifier requires live cryptographic re-verification.</li>
-          </ul>
-
-          <h2>4. Acceptable Use &amp; Limits</h2>
+          <h2 id="display-copy">3. Original Signed PDFs vs. Validated Display Copies</h2>
           <p>
-            To keep VerifySignature fast and free for everyone (maximum 25 MB and 50 pages per uploaded PDF), you agree not to:
+            To prevent common printing errors and mobile viewer “Validity Unknown” warnings, VerifySignature offers an optional <strong>Print-Ready Validated PDF</strong> copy strictly after cryptographic verification passes. By using this feature, you understand and agree that:
           </p>
           <ul>
-            <li>Run automated scraping bots, bulk API floods, denial-of-service attempts, or exploit probes against the service.</li>
-            <li>Upload malicious files, executable payloads, or documents you do not have legal authorization to handle.</li>
-            <li>Misrepresent VerifySignature as an official government issuing portal.</li>
+            <li><strong>Conditional Generation:</strong> No validated copy can be generated for unsigned, tampered, self-signed, or untrusted PDFs.</li>
+            <li><strong>Display Purpose Only:</strong> Generating a print-ready copy flattens interactive signature widgets so the verified status renders consistently on paper and standard mobile/browser PDF viewers.</li>
+            <li><strong>Keep Your Original File:</strong> Whenever an employer, bank, embassy, tax portal, or government office specifically requires cryptographic re-verification on their software, you remain solely responsible for preserving and submitting the <strong>original unaltered signed PDF</strong> downloaded from the issuing authority.</li>
           </ul>
 
-          <h2>5. Availability &amp; Limitation of Liability</h2>
+          <h2 id="acceptable-use">4. Acceptable Use, Quotas &amp; Prohibited Conduct</h2>
           <p>
-            This service is provided on an <em>“as-is”</em> and <em>“as-available”</em> basis without warranties of any kind. While we take great care in verifying against official CCA India trust roots, VerifySignature is not liable for indirect, incidental, or consequential damages resulting from acceptance or rejection of a document by any third party or institution.
+            Standard uploads are limited to <strong>25 MB</strong> and <strong>50 pages</strong> per PDF so server memory remains fast and fair for all visitors. When using VerifySignature, you agree <strong>not</strong> to:
+          </p>
+          <ul>
+            <li>Upload PDFs containing malware, embedded exploits, illegal content, or third-party documents you lack legal permission to inspect.</li>
+            <li>Run automated bots, headless scrapers, load-stress scripts, or bulk API requests that degrade availability for other users.</li>
+            <li>Attempt to bypass security boundaries, probe container internals, reverse-engineer proprietary server endpoints for resale, or frame VerifySignature inside misleading phishing interfaces.</li>
+            <li>Use any VerifySignature output or screenshot to misrepresent an unverified or forged document as genuine.</li>
+          </ul>
+
+          <h2 id="ip">5. Intellectual Property &amp; Third-Party Trademarks</h2>
+          <p>
+            All original branding, visual layouts, code, SVG seal marks, documentation, and verification workflows on <code>verifysignature.in</code> are the intellectual property of VerifySignature. Government portal names, department acronyms, and authority descriptions (such as UIDAI, Aadhaar, Income Tax Department, GSTN, DigiLocker, MCA, or State e-District portals) belong exclusively to their respective owners and appear strictly for factual identification under nominal fair-use principles.
           </p>
 
-          <h2>6. Changes &amp; Governing Law</h2>
+          <h2 id="ads">6. Advertising &amp; Sponsored Placements</h2>
           <p>
-            We may update these Terms from time to time; the updated effective date will appear at the top of this page. These Terms are governed by the laws of India. For questions, contact <a href="mailto:support@verifysignature.in">support@verifysignature.in</a>.
+            VerifySignature provides core PDF signature validation free of charge and supports infrastructure operations through third-party advertisements (including Google AdSense). You agree that VerifySignature may display advertisements alongside content and tool workflows, and that your interactions with third-party advertisers—including offers, external sites, or purchases—are strictly between you and the respective advertiser. See our <a href="/privacy-policy#advertising">Privacy Policy Advertising Section</a> for cookie and opt-out controls.
+          </p>
+
+          <h2 id="liability">7. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+          <p>
+            VerifySignature is provided strictly on an <em>“as-is”</em> and <em>“as-available”</em> basis without warranties of any kind, whether express or implied, including fitness for a particular regulatory or legal purpose. Because our verification evaluates bundled offline CCA roots (without external OCSP/CRL queries), VerifySignature does not guarantee whether a certificate was revoked after issuance or whether a receiving third party will accept a printed copy instead of an electronic portal check.
+          </p>
+          <p>
+            To the maximum extent permitted by applicable law, VerifySignature and its operators shall not be liable for any direct, indirect, incidental, special, or consequential damages—including lost opportunities, rejected applications, or temporary downtime—arising out of your use or inability to use the website.
+          </p>
+
+          <h2 id="governing">8. Modifications, Suspension &amp; Governing Law</h2>
+          <p>
+            We reserve the right to update these Terms, adjust file/page limits, or modify website features at any time without prior notice. Continued use of <code>verifysignature.in</code> after updates constitutes acceptance of the revised Terms. These Terms are governed by and construed in accordance with the laws of <strong>India</strong>.
+          </p>
+          <p>
+            Questions regarding these Terms may be directed to <a href="mailto:support@verifysignature.in">support@verifysignature.in</a> or via our <a href="/contact">Contact page</a>.
           </p>
         </div>
       </article>

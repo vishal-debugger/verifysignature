@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Disclaimer — VerifySignature | verifysignature.in</title>
-  <meta name="description" content="Important non-affiliation and technical verification scope disclaimer for VerifySignature (verifysignature.in)." />
+  <meta name="description" content="Complete Disclaimer for VerifySignature (verifysignature.in): non-government independence notice, offline CCA verification limits, validated copy usage, and external advertising disclosures." />
   <link rel="canonical" href="https://verifysignature.in/disclaimer" />
   <meta property="og:title" content="Disclaimer | VerifySignature" />
   <meta property="og:description" content="VerifySignature is an independent PDF signature validation utility and is not affiliated with UIDAI, CCA, or any government department." />
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261223a" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261223b" />
 </head>
 <body>
   <header class="topbar">
@@ -57,36 +57,62 @@
         <header class="legal-header">
           <h1>Disclaimer</h1>
           <div class="legal-meta">
-            <span class="legal-badge">Non-Government Utility</span>
+            <span class="legal-badge">Last Updated: December 23, 2026</span>
+            <span class="legal-badge">Independent Private Utility</span>
             <span>VerifySignature (verifysignature.in)</span>
           </div>
         </header>
 
         <div class="legal-callout is-warn">
-          <strong>Important Notice:</strong> VerifySignature (<code>verifysignature.in</code>) is an independent private software utility. It is <strong>NOT</strong> a government website and is not affiliated with, endorsed by, or connected to UIDAI, CCA, Income Tax Department, NSDL/Protean, UTIITSL, GSTN, NIC, DigiLocker, or any Central or State Government agency.
+          <strong>Important Non-Government Notice:</strong> VerifySignature (<code>verifysignature.in</code>) is an independent private software utility. We are <strong>NOT</strong> a government portal and are not affiliated with, sponsored by, or connected to UIDAI, the Controller of Certifying Authorities (CCA), Income Tax Department, Protean/NSDL, UTIITSL, GSTN, NIC, DigiLocker, MCA, or any State Government e-District body.
         </div>
 
+        <nav class="legal-toc" aria-label="Table of contents">
+          <p class="legal-toc-title">On This Page</p>
+          <ol>
+            <li><a href="#independence">1. No Government Affiliation</a></li>
+            <li><a href="#technical-scope">2. Cryptographic &amp; Offline Scope</a></li>
+            <li><a href="#copy-notice">3. Validated Copy Usage</a></li>
+            <li><a href="#info-guidance">4. Informational Guides &amp; Accuracy</a></li>
+            <li><a href="#external-ads">5. External Portals &amp; Ads</a></li>
+            <li><a href="#questions">6. Contact for Corrections</a></li>
+          </ol>
+        </nav>
+
         <div class="legal-prose">
-          <h2>1. Technical Verification Scope</h2>
+          <h2 id="independence">1. Independent Utility — No Government Affiliation</h2>
           <p>
-            Our tool verifies two things strictly through cryptography:
+            VerifySignature exists solely to help citizens, businesses, and document reviewers inspect embedded digital signatures on Indian PDF documents without having to manually configure trust certificates on desktop software. Mention of official bodies such as UIDAI (Aadhaar), Income Tax Department (PAN/ITR/Form 16), GSTN, Ministry of Corporate Affairs (MCA), DigiLocker, or state e-District portals on <a href="/issuers">/issuers</a> or our homepage is purely descriptive. All official trademarks, emblems, and portal names belong strictly to their respective authorities.
+          </p>
+
+          <h2 id="technical-scope">2. Technical Scope of Verification</h2>
+          <p>
+            VerifySignature evaluates uploaded documents strictly through mathematical cryptography and X.509 certificate chains:
           </p>
           <ul>
-            <li>Whether the uploaded PDF’s bytes match its embedded cryptographic CMS/PKCS#7 signature without post-signing modification.</li>
-            <li>Whether the signing certificate chains to an official Controller of Certifying Authorities (CCA India) root anchor in our bundled trust store.</li>
+            <li><strong>What We Verify:</strong> We confirm whether the PDF bytes covered by the embedded CMS/PKCS#7 signature remain unmodified since signing, check the signing certificate’s validity window, and verify whether the certificate chain leads back to an official Controller of Certifying Authorities (CCA India) root anchor in our trust store.</li>
+            <li><strong>What We Do Not Check:</strong> For user privacy, VerifySignature performs <strong>offline trust-chain verification</strong> without querying external CRL or OCSP servers, so post-issuance certificate revocation cannot be detected automatically.</li>
+            <li><strong>No Legal or Identity Guarantee:</strong> A cryptographically intact signature proves the file was signed by a holder of that CCA-trusted certificate and was not altered afterward; it does not replace official government portal checks (such as UIDAI Aadhaar mAadhaar/QR verification) when required by an institution.</li>
           </ul>
+
+          <h2 id="copy-notice">3. Use of Print-Ready Validated Copies</h2>
           <p>
-            For user privacy, VerifySignature performs offline trust-chain checks and does <strong>not</strong> make live outbound CRL or OCSP queries to external Certifying Authorities during validation.
+            When your document passes every verification check, VerifySignature can generate a flattened print-ready copy displaying a green verified stamp so the result prints properly without yellow question marks. This display copy is intended for visual inspection and physical printouts only. Do <strong>not</strong> discard your original signed PDF—retain the unaltered original file whenever electronic submission or digital re-verification is needed.
           </p>
 
-          <h2>2. No Document Issuance or Legal Certification</h2>
+          <h2 id="info-guidance">4. Informational Content &amp; Not Legal Advice</h2>
           <p>
-            VerifySignature does not issue government certificates, alter official identity data, or act as a Certifying Authority under India’s Information Technology Act. Trademarks, portal names, and logos mentioned in our <a href="/issuers">Supported Issuers Directory</a> belong strictly to their respective authorities and are referenced solely to help citizens identify legitimate official PDF sources.
+            Guides, password format examples (such as standard e-Aadhaar or e-PAN password patterns), issuer notes, and FAQs published on <code>verifysignature.in</code> are provided strictly for general educational and troubleshooting reference. While we actively maintain our CCA certificate bundle and issuer directory, government portals may change certificate issuers or password rules at any time without notice. Nothing on this site constitutes legal, compliance, or tax advice.
           </p>
 
-          <h2>3. Official Verification Channels</h2>
+          <h2 id="external-ads">5. External Links &amp; Third-Party Advertisements</h2>
           <p>
-            When final institutional or legal acceptance requires direct portal confirmation (for example, UIDAI Aadhaar QR/portal check or Income Tax e-Filing portal verification), please verify directly on the issuing authority’s official website.
+            VerifySignature includes outbound links to official government verification portals and may display third-party advertisements (such as Google AdSense) to support free hosting. We do not control, audit, or endorse the content, availability, or claims of external websites or third-party advertisements.
+          </p>
+
+          <h2 id="questions">6. Report an Error or Discrepancy</h2>
+          <p>
+            If you spot outdated portal details on our Supported Issuers directory or wish to suggest a correction, please email <a href="mailto:support@verifysignature.in">support@verifysignature.in</a> or reach us via our <a href="/contact">Contact page</a>.
           </p>
         </div>
       </article>

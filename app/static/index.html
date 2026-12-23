@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261223a" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261223b" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -346,6 +346,120 @@
       </div>
     </section>
 
+    <!-- Common Outcomes, Troubleshooting & Password Guide -->
+    <section id="troubleshooting" class="section-block" aria-labelledby="trouble-heading">
+      <div class="section-head">
+        <span class="info-tag">PRACTICAL GUIDE &amp; TROUBLESHOOTING</span>
+        <h2 id="trouble-heading">Common PDF Validation Results &amp; How to Fix Them</h2>
+        <p class="section-lead">
+          Understand every verification message you may encounter on Indian government PDFs—and what to do if a portal or print shop asks for a green tick.
+        </p>
+      </div>
+
+      <div class="troubleshoot-grid">
+        <article class="trouble-card">
+          <span class="info-tag">STATUS · YELLOW QUESTION MARK</span>
+          <h3>Why Chrome &amp; Mobile Viewers Show “Validity Unknown”</h3>
+          <p>
+            Most desktop PDF tools and mobile apps only trust global Certificate Authorities by default and do not ship with India’s <strong>CCA India 2022</strong> roots. Even an original e-Aadhaar downloaded directly from UIDAI looks unverified.
+          </p>
+          <p>
+            <strong>Fix:</strong> Validate the original file here once our engine verifies the CCA chain, then print or save the clean <strong>Validated PDF</strong> copy.
+          </p>
+        </article>
+
+        <article class="trouble-card">
+          <span class="info-tag">STATUS · UNSIGNED PDF</span>
+          <h3>“No Signature Found” (The Print-to-PDF Trap)</h3>
+          <p>
+            Using browser <em>Print → Save as PDF</em>, mobile scanner apps, or third-party PDF compressors strips out the embedded cryptographic PKCS#7 signature—leaving plain pixels that cannot be verified.
+          </p>
+          <p>
+            <strong>Fix:</strong> Re-download the original PDF directly from the official portal (myAadhaar, Income Tax, DigiLocker, or state e-District) and upload that untouched file.
+          </p>
+        </article>
+
+        <article class="trouble-card">
+          <span class="info-tag">STATUS · EXPIRED CERT</span>
+          <h3>“Valid at Signing Time” vs. Expired Certificate</h3>
+          <p>
+            Government departments rotate Digital Signature Certificates every 1–2 years. A caste certificate or Form 16 signed two years ago remains legally intact as long as its signing certificate was valid at the exact timestamp of signing.
+          </p>
+          <p>
+            <strong>Fix:</strong> VerifySignature distinguishes intact historical signatures from altered files so genuine older certificates still pass.
+          </p>
+        </article>
+
+        <article class="trouble-card">
+          <span class="info-tag">STATUS · TAMPERED</span>
+          <h3>Why Edited or Tampered PDFs Are Blocked</h3>
+          <p>
+            If anyone modifies a single digit, photo, or line using a PDF editor after the authority signed the document, the embedded cryptographic byte-range hash immediately mismatches.
+          </p>
+          <p>
+            <strong>Result:</strong> Validation fails at Step 3 and VerifySignature blocks generating any validated display copy to protect document integrity.
+          </p>
+        </article>
+      </div>
+
+      <div class="pw-cheatsheet">
+        <h3>Common Indian Government PDF Password Formats</h3>
+        <p style="margin:0;font-size:0.86rem;color:var(--muted)">
+          Encrypted PDFs pause cleanly at Step 1 so you can unlock them strictly in memory:
+        </p>
+        <div class="pw-cheat-grid">
+          <div class="pw-cheat-item">
+            <strong>e-Aadhaar (UIDAI)</strong>
+            8 characters: First 4 letters of your name in <code>CAPITALS</code> + 4-digit birth year (e.g. <code>RAVI1995</code>).
+          </div>
+          <div class="pw-cheat-item">
+            <strong>e-PAN Card (Protean / UTIITSL)</strong>
+            8 digits: Your complete Date of Birth in <code>DDMMYYYY</code> format (e.g. <code>15081996</code>).
+          </div>
+          <div class="pw-cheat-item">
+            <strong>Form 26AS / AIS (Income Tax)</strong>
+            Usually PAN in <code>lowercase</code> followed by <code>DDMMYYYY</code> (check portal download instructions if customized).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zero-Storage Privacy & Security Commitment -->
+    <section class="section-block" aria-labelledby="privacy-arch-heading">
+      <div class="security-band">
+        <div>
+          <span class="info-tag" style="background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.45);color:#6ee7b7">PRIVACY BY ARCHITECTURE</span>
+          <h2 id="privacy-arch-heading">Your Sensitive Documents Never Touch Disk Storage</h2>
+          <p>
+            Aadhaar, PAN, and official certificates contain sensitive personal records. Unlike general file converters that retain uploads on cloud buckets, VerifySignature processes every PDF strictly in volatile RAM and discards it immediately after verification.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <a href="/privacy-policy" class="btn-hero-ghost" style="text-decoration:none">Read Privacy Policy →</a>
+            <a href="/about" class="btn-hero-ghost" style="text-decoration:none">How Our Engine Works</a>
+          </div>
+        </div>
+
+        <ul class="security-pillars">
+          <li>
+            <strong>1. Volatile RAM Execution</strong>
+            PDF bytes and unlock passwords stay in memory buffers only for the duration of your request.
+          </li>
+          <li>
+            <strong>2. Read-Only Container Filesystem</strong>
+            Our FastAPI + pyHanko worker runs with a read-only root filesystem so uploads cannot persist.
+          </li>
+          <li>
+            <strong>3. Offline CCA Trust Evaluation</strong>
+            No outbound CRL/OCSP requests leak your certificate serial numbers to external servers.
+          </li>
+          <li>
+            <strong>4. No Account or Aadhaar Logging</strong>
+            Only anonymous per-authority totals are counted; zero names or document IDs are stored.
+          </li>
+        </ul>
+      </div>
+    </section>
+
     <!-- FAQ Section -->
     <section id="faq" class="section-block">
       <div class="section-head">
@@ -376,9 +490,30 @@
         </details>
 
         <details class="faq-item">
+          <summary>Can I validate signed PDFs on an Android phone or iPhone without installing apps?</summary>
+          <p>
+            Yes. VerifySignature runs entirely in your mobile browser (Chrome, Safari, Edge) without requiring Adobe Acrobat Reader, Windows certificate plugins, or app downloads. Once checked, you can preview every page and print or save the validated PDF directly on your phone.
+          </p>
+        </details>
+
+        <details class="faq-item">
           <summary>What happens if someone edited or tampered with the PDF?</summary>
           <p>
             During Step 3 (anti-tamper integrity check), we verify the embedded cryptographic digest across the entire signed byte range. If even a single character or number was modified after signing, validation fails immediately and no validated copy is generated.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>What is the difference between an expired certificate and a tampered PDF?</summary>
+          <p>
+            If the signer’s certificate was valid when the document was originally issued and the file has not been altered, VerifySignature marks it <em>Valid at signing time (Cert expired)</em>. By contrast, if the file was edited after signing, cryptographic integrity fails completely and no validated copy is allowed.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Why did my WhatsApp or Print-to-PDF copy show “No signature found”?</summary>
+          <p>
+            Re-printing a document using Chrome’s <em>Save as PDF</em> or editing/resaving it in mobile apps strips out the hidden cryptographic PKCS#7 signature block. Always download the original file directly from the issuing government portal before uploading.
           </p>
         </details>
 
@@ -446,6 +581,6 @@
     </div>
   </footer>
 
-  <script src="/static/app.js?v=20261223a"></script>
+  <script src="/static/app.js?v=20261223b"></script>
 </body>
 </html>
