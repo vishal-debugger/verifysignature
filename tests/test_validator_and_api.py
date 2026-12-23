@@ -469,8 +469,9 @@ def test_api_endpoints(tmp_path: Path):
     issuers_json = client.get("/api/issuers")
     assert issuers_json.status_code == 200
     payload = issuers_json.json()
-    assert payload["total_issuers"] >= 15
+    assert payload["total_issuers"] >= 40
     assert any(i["id"] == "uidai" for i in payload["issuers"])
+    assert any(i["id"] == "jk_serviceplus" for i in payload["issuers"])
 
     # Validate UIDAI-named signed PDF through API -> recognized_issuer matched
     signer, _ = _build_test_pki(tmp_path)
@@ -486,6 +487,9 @@ def test_api_endpoints(tmp_path: Path):
 def test_issuer_matcher_and_stats(tmp_path: Path):
     assert match_issuer(signer_name="DS UNIQUE IDENTIFICATION AUTHORITY OF INDIA").id == "uidai"
     assert match_issuer(signer_org="Goods and Services Tax Network").id == "gstn"
+    assert match_issuer(signer_org="Employees Provident Fund Organisation EPFO").id == "epfo"
+    assert match_issuer(signer_org="Jammu and Kashmir ServicePlus").id == "jk_serviceplus"
+    assert match_issuer(signer_org="Bihar RTPS ServiceOnline").id == "br_rtps"
     assert match_issuer(signer_name="Some Random Individual") is None
 
     db_file = tmp_path / "stats.db"
