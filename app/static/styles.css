@@ -2824,3 +2824,272 @@ code {
     padding: 10px 16px;
   }
 }
+
+/* Premium Animated Password Modal */
+@keyframes pwBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pwBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pwCardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pwCardOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.92);
+  }
+}
+
+@keyframes pwCardShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.pw-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  animation: pwBackdropIn 0.22s ease-out forwards;
+}
+
+.pw-modal-backdrop.hidden {
+  display: none;
+}
+
+.pw-modal-backdrop.is-closing {
+  animation: pwBackdropOut 0.24s ease-in forwards;
+}
+
+.pw-modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 20px;
+  padding: 24px 26px 20px;
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.36);
+  animation: pwCardIn 0.32s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+}
+
+.pw-modal-backdrop.is-closing .pw-modal-card {
+  animation: pwCardOut 0.23s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.pw-modal-card.is-shake {
+  animation: pwCardShake 0.42s ease;
+}
+
+.pw-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.pw-lock-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1px solid #fcd34d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(217, 119, 6, 0.18);
+}
+
+.pw-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.pw-modal-close:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.pw-file-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--navy-soft);
+  border: 1px solid #bfdbfe;
+  color: var(--navy);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.pw-modal-title {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.pw-modal-hint {
+  margin: 0 0 16px;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.pw-modal-hint.is-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.pw-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pw-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pw-modal-input {
+  width: 100%;
+  padding: 12px 44px 12px 14px;
+  border-radius: 11px;
+  border: 1.5px solid #cbd5e1;
+  font-size: 0.96rem;
+  font-family: inherit;
+  color: var(--text);
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pw-modal-input:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
+}
+
+.pw-eye-btn {
+  position: absolute;
+  right: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pw-eye-btn:hover {
+  color: var(--navy);
+  background: var(--surface-soft);
+}
+
+.pw-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pw-unlock-btn {
+  flex: 1;
+  padding: 12px 16px;
+  font-size: 0.94rem;
+}
+
+.pw-modal-foot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.77rem;
+  color: var(--muted);
+}
+
+.pw-ram-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald);
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .pw-modal-card {
+    padding: 20px 18px 18px;
+    border-radius: 16px;
+  }
+  .pw-modal-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-modal-backdrop,
+  .pw-modal-card {
+    animation: none !important;
+  }
+}

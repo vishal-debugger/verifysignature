@@ -12,6 +12,17 @@
   const downloadAllBtn = document.getElementById("downloadAllBtn");
   const activePanel = document.getElementById("activePanel");
   const resultStudio = document.getElementById("resultStudio");
+  const pwModalBackdrop = document.getElementById("pwModalBackdrop");
+  const pwModalCard = document.getElementById("pwModalCard");
+  const pwModalClose = document.getElementById("pwModalClose");
+  const pwModalCancel = document.getElementById("pwModalCancel");
+  const pwModalFilePill = document.getElementById("pwModalFilePill");
+  const pwModalHint = document.getElementById("pwModalHint");
+  const pwModalForm = document.getElementById("pwModalForm");
+  const pwModalInput = document.getElementById("pwModalInput");
+  const pwEyeToggle = document.getElementById("pwEyeToggle");
+  let modalEntryId = null;
+  let modalCloseTimer = null;
 
   const MAX_BYTES = 25 * 1024 * 1024;
   // ~10s per step (~51s total for valid documents) with smooth 1s progress updates
@@ -146,9 +157,15 @@
             dot = "✓";
             stateTxt = "Done";
           } else if (idx === entry.failedStep) {
-            cls = "step-fail";
-            dot = "✕";
-            stateTxt = "Action needed";
+            if (entry.report?.status === "password_required") {
+              cls = "step-wait";
+              dot = "🔒";
+              stateTxt = "Locked";
+            } else {
+              cls = "step-fail";
+              dot = "✕";
+              stateTxt = "Action needed";
+            }
           } else if (idx === entry.activeStep && entry.phase === "running") {
             cls = "step-active";
             dot = "";
@@ -195,16 +212,17 @@
 
     if (isFinished && rep?.status === "password_required") {
       const hint = rep.password_wrong
-        ? "Incorrect password. Please check and try again."
-        : "This PDF is password-protected (for e-Aadhaar: first 4 letters of your name in CAPITALS + birth year).";
+        ? "Incorrect password. Please double-check and try again."
+        : "This PDF is password-protected (e.g. e-Aadhaar: first 4 CAPITALS + birth year).";
       outcomeHtml = `
-        <form class="pw-box" data-pw-id="${entry.id}">
+        <div class="pw-box">
           <p>${escapeHtml(hint)}</p>
           <div class="pw-row">
-            <input type="password" class="pw-input" placeholder="Enter PDF password…" required />
-            <button type="submit" class="btn-navy btn-small">Unlock &amp; Verify</button>
+            <button type="button" class="btn-navy btn-small" data-reopen-pw="${entry.id}" style="width:100%">
+              🔒 Enter PDF Password to Unlock
+            </button>
           </div>
-        </form>
+        </div>
       `;
     } else if (isFinished && rep?.can_generate_display_copy) {
       const sig = (rep.signatures || [])[0] || {};
@@ -543,6 +561,62 @@
     `;
   }
 
+  function openPasswordModal(entry) {
+    if (!pwModalBackdrop || !entry) return;
+    if (modalCloseTimer) {
+      clearTimeout(modalCloseTimer);
+      modalCloseTimer = null;
+    }
+    modalEntryId = entry.id;
+    pwModalFilePill.textContent = `${entry.file.name} · ${formatBytes(entry.file.size)}`;
+
+    if (entry.report?.password_wrong) {
+      pwModalHint.classList.add("is-error");
+      pwModalHint.textContent =
+        "Incorrect password. Please check and try again (e-Aadhaar: first 4 CAPITALS + birth year, e.g. RAVI1995).";
+    } else {
+      pwModalHint.classList.remove("is-error");
+      pwModalHint.innerHTML =
+        "For e-Aadhaar, enter the first 4 letters of your name in CAPITALS + birth year (e.g. <code>RAVI1995</code>).";
+    }
+
+    pwModalInput.value = "";
+    pwModalInput.type = "password";
+    pwModalBackdrop.classList.remove("is-closing", "hidden");
+
+    if (entry.report?.password_wrong && pwModalCard) {
+      pwModalCard.classList.remove("is-shake");
+      void pwModalCard.offsetWidth;
+      pwModalCard.classList.add("is-shake");
+    }
+
+    setTimeout(() => {
+      pwModalInput?.focus();
+    }, 60);
+  }
+
+  function closePasswordModal(immediate = false) {
+    if (!pwModalBackdrop || pwModalBackdrop.classList.contains("hidden")) return;
+    modalEntryId = null;
+    if (modalCloseTimer) {
+      clearTimeout(modalCloseTimer);
+      modalCloseTimer = null;
+    }
+    if (immediate) {
+      pwModalBackdrop.classList.add("hidden");
+      pwModalBackdrop.classList.remove("is-closing");
+      pwModalCard?.classList.remove("is-shake");
+      return;
+    }
+    pwModalBackdrop.classList.add("is-closing");
+    modalCloseTimer = setTimeout(() => {
+      pwModalBackdrop.classList.add("hidden");
+      pwModalBackdrop.classList.remove("is-closing");
+      pwModalCard?.classList.remove("is-shake");
+      modalCloseTimer = null;
+    }, 230);
+  }
+
   function renderAll() {
     renderQueue();
     renderActivePanel();
@@ -629,7 +703,15 @@
 
     entry.report = report;
 
-    if (report.status === "password_required" || report.status === "error") {
+    if (report.status === "password_required") {
+      failAtStep(entry, 0, report);
+      if (entry.id === selectedId) {
+        openPasswordModal(entry);
+      }
+      return;
+    }
+
+    if (report.status === "error") {
       failAtStep(entry, 0, report);
       return;
     }
@@ -921,6 +1003,12 @@
   });
 
   activePanel.addEventListener("click", (e) => {
+    const reopenPw = e.target.closest("[data-reopen-pw]");
+    if (reopenPw) {
+      const entry = entries.find((x) => x.id === reopenPw.dataset.reopenPw);
+      if (entry) openPasswordModal(entry);
+      return;
+    }
     const dl = e.target.closest("[data-dl-id]");
     if (dl) {
       const entry = entries.find((x) => x.id === dl.dataset.dlId);
@@ -930,6 +1018,43 @@
     if (e.target.closest("[data-jump-studio]")) {
       resultStudio.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+  });
+
+  if (pwModalForm) {
+    pwModalForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entry = entries.find((x) => x.id === modalEntryId);
+      const pw = pwModalInput?.value ?? "";
+      if (entry && pw) {
+        closePasswordModal(false);
+        entry.password = pw;
+        processEntry(entry);
+      }
+    });
+  }
+
+  if (pwEyeToggle && pwModalInput) {
+    pwEyeToggle.addEventListener("click", () => {
+      const showing = pwModalInput.type === "text";
+      pwModalInput.type = showing ? "password" : "text";
+      pwEyeToggle.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      pwModalInput.focus();
+    });
+  }
+
+  if (pwModalClose) {
+    pwModalClose.addEventListener("click", () => closePasswordModal(false));
+  }
+  if (pwModalCancel) {
+    pwModalCancel.addEventListener("click", () => closePasswordModal(false));
+  }
+  if (pwModalBackdrop) {
+    pwModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === pwModalBackdrop) closePasswordModal(false);
+    });
+  }
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closePasswordModal(false);
   });
 
   resultStudio.addEventListener("click", (e) => {
@@ -1004,6 +1129,7 @@
   });
 
   clearAllBtn.addEventListener("click", () => {
+    closePasswordModal(true);
     entries.forEach(clearEntryTimers);
     entries = [];
     selectedId = null;
