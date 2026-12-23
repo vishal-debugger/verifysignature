@@ -37,6 +37,9 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 STATIC_PAGES = {
     "/": "index.html",
     "/issuers": "issuers.html",
+    "/blog": "blog/index.html",
+    "/blog/how-to-verify-signature-in-aadhaar": "blog/how-to-verify-signature-in-aadhaar.html",
+    "/blog/how-to-verify-signature-in-pdf": "blog/how-to-verify-signature-in-pdf.html",
     "/about": "about.html",
     "/privacy-policy": "privacy-policy.html",
     "/terms": "terms.html",
@@ -93,6 +96,21 @@ async def issuers_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "issuers.html")
 
 
+@app.get("/blog", include_in_schema=False)
+async def blog_index_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "blog" / "index.html")
+
+
+@app.get("/blog/how-to-verify-signature-in-aadhaar", include_in_schema=False)
+async def blog_aadhaar_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "blog" / "how-to-verify-signature-in-aadhaar.html")
+
+
+@app.get("/blog/how-to-verify-signature-in-pdf", include_in_schema=False)
+async def blog_pdf_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "blog" / "how-to-verify-signature-in-pdf.html")
+
+
 @app.get("/about", include_in_schema=False)
 async def about_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "about.html")
@@ -131,40 +149,66 @@ async def robots_txt() -> PlainTextResponse:
 
 @app.get("/sitemap.xml", include_in_schema=False)
 async def sitemap_xml() -> Response:
+    lastmod = "2026-12-23"
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>{SITE_URL}/</loc>
+    <lastmod>{lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>{SITE_URL}/issuers</loc>
+    <lastmod>{lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>{SITE_URL}/blog</loc>
+    <lastmod>{lastmod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/blog/how-to-verify-signature-in-aadhaar</loc>
+    <lastmod>{lastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/blog/how-to-verify-signature-in-pdf</loc>
+    <lastmod>{lastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>{SITE_URL}/about</loc>
+    <lastmod>{lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>{SITE_URL}/privacy-policy</loc>
+    <lastmod>{lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>{SITE_URL}/terms</loc>
+    <lastmod>{lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>{SITE_URL}/disclaimer</loc>
+    <lastmod>{lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>{SITE_URL}/contact</loc>
+    <lastmod>{lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

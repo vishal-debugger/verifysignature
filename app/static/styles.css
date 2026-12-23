@@ -327,7 +327,8 @@ h1 {
   justify-content: center;
 }
 
-.drop-zone h2 {
+.drop-zone h2,
+.drop-zone .drop-title {
   margin: 0 0 6px;
   font-size: 1.08rem;
   font-weight: 700;
@@ -1415,6 +1416,216 @@ kbd {
   display: block;
 }
 
+/* Blog Hub & In-Depth Articles */
+.blog-hero {
+  max-width: 760px;
+  margin-bottom: 28px;
+}
+
+.blog-hero h1 {
+  color: var(--text);
+  font-size: clamp(1.7rem, 3.2vw, 2.25rem);
+  margin: 0 0 10px;
+}
+
+.blog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+@media (max-width: 780px) {
+  .blog-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.blog-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.blog-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+.blog-card-thumb {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 12px;
+}
+
+.blog-card-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.blog-card-body {
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.blog-card-body h2 {
+  margin: 8px 0 10px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.32;
+}
+
+.blog-card-body h2 a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.blog-card-body h2 a:hover {
+  color: var(--navy);
+}
+
+.blog-card-body p {
+  margin: 0 0 16px;
+  font-size: 0.89rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.blog-card-meta {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.article-figure {
+  margin: 22px 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.article-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.article-figure figcaption {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.45;
+}
+
+.article-cta-box {
+  margin: 26px 0;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.article-cta-box h3 {
+  margin: 0 0 5px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.article-cta-box p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #cbd5e1;
+  max-width: 520px;
+}
+
+.experience-box {
+  background: var(--navy-soft);
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid var(--navy);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 18px 0 22px;
+}
+
+.experience-box strong {
+  display: block;
+  color: var(--navy);
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+.experience-box p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: #1e293b;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+@media (max-width: 640px) {
+  .related-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.related-link-card {
+  display: block;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.15s;
+}
+
+.related-link-card:hover {
+  border-color: var(--navy);
+}
+
+.related-link-card span {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--emerald);
+  margin-bottom: 4px;
+}
+
+.related-link-card strong {
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
 /* Issuers Page */
 .issuers-hero {
   max-width: 740px;
@@ -1882,7 +2093,8 @@ code {
     margin-bottom: 10px;
   }
 
-  .drop-zone h2 {
+  .drop-zone h2,
+  .drop-zone .drop-title {
     font-size: 0.98rem;
   }
 
