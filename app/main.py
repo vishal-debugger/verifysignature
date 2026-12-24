@@ -66,7 +66,7 @@ async def add_cache_revalidation_headers(request: Request, call_next):
         return RedirectResponse(url=f"{SITE_URL}{path}{qs}", status_code=301)
 
     response = await call_next(request)
-    if path in STATIC_PAGES or path.endswith((".js", ".css")):
+    if path in STATIC_PAGES or path == "/favicon.ico" or path.endswith((".js", ".css", ".svg", ".ico", ".png")):
         response.headers.setdefault(
             "Cache-Control", "public, max-age=0, must-revalidate"
         )

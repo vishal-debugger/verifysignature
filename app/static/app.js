@@ -485,7 +485,7 @@
       <div class="studio-card">
         <div class="studio-bar">
           <div class="studio-bar-left">
-            <img src="/static/images/favicon.svg" width="38" height="38" alt="" />
+            <img src="/static/images/favicon.svg?v=20261224b" width="38" height="38" alt="" />
             <div>
               <h2>${isActive ? "Signature Verified &amp; Authentic" : "Valid at Signing Time (Cert Expired)"}</h2>
               <p class="studio-bar-sub">${escapeHtml(issuedBy)} · Signed by ${escapeHtml(sig.signer_name || "Authorized Signer")}</p>
