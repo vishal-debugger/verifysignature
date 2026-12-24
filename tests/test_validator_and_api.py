@@ -402,6 +402,7 @@ def test_api_endpoints(tmp_path: Path):
     home = client.get("/")
     assert home.status_code == 200
     assert "Verify Signature in PDF Online Free | Aadhaar &amp; CCA Check" in home.text
+    assert "G-DNVR089S15" in home.text
 
     redir_www = client.get("/", headers={"host": "www.verifysignature.in"}, follow_redirects=False)
     assert redir_www.status_code == 301
