@@ -475,6 +475,10 @@ def test_api_endpoints(tmp_path: Path):
     assert "infographic-aadhaar-signature-anatomy.svg" in aadhaar_resp.text
 
     for asset in (
+        "/static/images/aadhaar-signature-before-masked.png",
+        "/static/images/aadhaar-signature-after-masked.png",
+        "/static/images/aadhaar-signature-before-zoom.png",
+        "/static/images/aadhaar-signature-after-zoom.png",
         "/static/images/infographic-aadhaar-signature-anatomy.svg",
         "/static/images/infographic-aadhaar-verify-flow.svg",
         "/static/images/infographic-pdf-signature-anatomy.svg",
