@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-labelledby="aadhaarAnatomyTitle">
+  <title id="aadhaarAnatomyTitle">e-Aadhaar Digital Signature Verification Anatomy — Validity Unknown vs Verified</title>
+  <rect width="920" height="430" rx="18" fill="#FAF9FC" stroke="#E0E2EB" stroke-width="2"/>
+  <rect x="0" y="0" width="920" height="62" rx="18" fill="#0B2A4A"/>
+  <rect x="0" y="42" width="920" height="20" fill="#0B2A4A"/>
+  <text x="32" y="38" font-family="Archivo, Lato, Arial, sans-serif" font-size="19" font-weight="700" fill="#FFFFFF">How e-Aadhaar Signature Validation Works (UIDAI → CCA India 2022)</text>
+  <text x="888" y="37" text-anchor="end" font-family="Lato, Arial, sans-serif" font-size="13" font-weight="700" fill="#6FD8C6">verifysignature.in</text>
+
+  <!-- Left Card: Raw Downloaded e-Aadhaar -->
+  <rect x="28" y="84" width="276" height="316" rx="14" fill="#FFFFFF" stroke="#C4C6CF" stroke-width="1.5"/>
+  <rect x="28" y="84" width="276" height="40" rx="14" fill="#FFEEE2"/>
+  <rect x="28" y="108" width="276" height="16" fill="#FFEEE2"/>
+  <text x="46" y="109" font-family="Archivo, Lato, Arial, sans-serif" font-size="13" font-weight="700" fill="#80552D">1. RAW myAadhaar PDF</text>
+
+  <!-- Mini Aadhaar Mock -->
+  <rect x="46" y="140" width="240" height="148" rx="8" fill="#F4F3F6" stroke="#C4C6CF" stroke-width="1.2"/>
+  <rect x="46" y="140" width="240" height="22" rx="8" fill="#0B2A4A"/>
+  <rect x="46" y="152" width="240" height="10" fill="#0B2A4A"/>
+  <rect x="58" y="146" width="66" height="8" rx="4" fill="#FFFFFF" opacity="0.85"/>
+  <!-- Photo & Text Placeholder -->
+  <rect x="58" y="176" width="46" height="58" rx="4" fill="#D3E4FF" stroke="#93ADD4"/>
+  <circle cx="81" cy="196" r="10" fill="#466083"/>
+  <path d="M66 226 C66 212 96 212 96 226" fill="#466083"/>
+  <rect x="116" y="178" width="108" height="8" rx="4" fill="#7A8699"/>
+  <rect x="116" y="194" width="84" height="7" rx="3.5" fill="#94A3B8"/>
+  <rect x="116" y="209" width="96" height="7" rx="3.5" fill="#94A3B8"/>
+  <text x="58" y="258" font-family="Source Code Pro, monospace" font-size="12" font-weight="600" fill="#1A1C1E">XXXX XXXX 1234</text>
+
+  <!-- Yellow Question Mark Stamp -->
+  <rect x="180" y="232" width="96" height="46" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
+  <circle cx="198" cy="255" r="10" fill="#F59E0B"/>
+  <text x="198" y="260" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">?</text>
+  <text x="214" y="252" font-family="Lato, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#80552D">Validity</text>
+  <text x="214" y="265" font-family="Lato, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#80552D">Unknown</text>
+
+  <text x="46" y="314" font-family="Lato, Arial, sans-serif" font-size="12" font-weight="700" fill="#1A1C1E">Password-locked &amp; untrusted</text>
+  <text x="46" y="334" font-family="Lato, Arial, sans-serif" font-size="11.5" fill="#43474E">Global PDF apps don’t pre-trust</text>
+  <text x="46" y="351" font-family="Lato, Arial, sans-serif" font-size="11.5" fill="#43474E">India’s CCA 2022 roots, so genuine</text>
+  <text x="46" y="368" font-family="Lato, Arial, sans-serif" font-size="11.5" fill="#43474E">Aadhaar files show a yellow “?”.</text>
+
+  <!-- Arrow 1 -->
+  <path d="M308 242 L328 242" stroke="#008677" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="326,236 336,242 326,248" fill="#008677"/>
+
+  <!-- Middle Card: In-Memory Trust Engine -->
+  <rect x="336" y="84" width="248" height="316" rx="14" fill="#0B2A4A"/>
+  <text x="358" y="114" font-family="Archivo, Lato, Arial, sans-serif" font-size="13" font-weight="700" fill="#6FD8C6">2. RAM-ONLY CCA CHECK</text>
+
+  <rect x="354" y="136" width="212" height="54" rx="9" fill="#153152" stroke="#2B4E77"/>
+  <text x="368" y="158" font-family="Lato, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Unlock in Volatile RAM</text>
+  <text x="368" y="176" font-family="Source Code Pro, monospace" font-size="11" fill="#AEC8F0">RAVI + 1995 = RAVI1995</text>
+
+  <rect x="354" y="202" width="212" height="54" rx="9" fill="#153152" stroke="#2B4E77"/>
+  <text x="368" y="224" font-family="Lato, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">ByteRange Tamper Digest</text>
+  <text x="368" y="242" font-family="Lato, Arial, sans-serif" font-size="11" fill="#AEC8F0">Proves zero edits after signing</text>
+
+  <rect x="354" y="268" width="212" height="54" rx="9" fill="#153152" stroke="#008677"/>
+  <text x="368" y="290" font-family="Lato, Arial, sans-serif" font-size="12" font-weight="700" fill="#6FD8C6">UIDAI → CCA India 2022</text>
+  <text x="368" y="308" font-family="Lato, Arial, sans-serif" font-size="11" fill="#D3E4FF">Official CA root chain verified</text>
+
+  <rect x="354" y="336" width="212" height="44" rx="8" fill="#003730" stroke="#008677"/>
+  <text x="460" y="362" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#B5FFF0">Zero Disk Writes · Zero Logging</text>
+
+  <!-- Arrow 2 -->
+  <path d="M588 242 L608 242" stroke="#008677" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="606,236 616,242 606,248" fill="#008677"/>
+
+  <!-- Right Card: Validated Copy -->
+  <rect x="616" y="84" width="276" height="316" rx="14" fill="#FFFFFF" stroke="#008677" stroke-width="2"/>
+  <rect x="616" y="84" width="276" height="40" rx="14" fill="#D7F8F1"/>
+  <rect x="616" y="108" width="276" height="16" fill="#D7F8F1"/>
+  <text x="634" y="109" font-family="Archivo, Lato, Arial, sans-serif" font-size="13" font-weight="700" fill="#003730">3. VALIDATED PRINT COPY</text>
+
+  <!-- Mini Verified Aadhaar Mock -->
+  <rect x="634" y="140" width="240" height="148" rx="8" fill="#F4F3F6" stroke="#9FDCD1" stroke-width="1.3"/>
+  <rect x="634" y="140" width="240" height="22" rx="8" fill="#006B5E"/>
+  <rect x="634" y="152" width="240" height="10" fill="#006B5E"/>
+  <rect x="646" y="146" width="66" height="8" rx="4" fill="#FFFFFF" opacity="0.9"/>
+  <rect x="646" y="176" width="46" height="58" rx="4" fill="#E0F5F1" stroke="#008677"/>
+  <circle cx="669" cy="196" r="10" fill="#006B5E"/>
+  <path d="M654 226 C654 212 684 212 684 226" fill="#006B5E"/>
+  <rect x="704" y="178" width="108" height="8" rx="4" fill="#7A8699"/>
+  <rect x="704" y="194" width="84" height="7" rx="3.5" fill="#94A3B8"/>
+  <rect x="704" y="209" width="96" height="7" rx="3.5" fill="#94A3B8"/>
+  <text x="646" y="258" font-family="Source Code Pro, monospace" font-size="12" font-weight="600" fill="#003730">XXXX XXXX 1234</text>
+
+  <!-- Green Tick Stamp -->
+  <rect x="768" y="232" width="96" height="46" rx="6" fill="#E0F5F1" stroke="#006B5E" stroke-width="1.5"/>
+  <circle cx="786" cy="255" r="10" fill="#008677"/>
+  <path d="M781.5 255.2 L784.8 258.4 L790.8 252" stroke="#FFFFFF" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="802" y="252" font-family="Lato, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#003730">Signature</text>
+  <text x="802" y="265" font-family="Lato, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#006B5E">Valid</text>
+
+  <text x="634" y="314" font-family="Lato, Arial, sans-serif" font-size="12" font-weight="700" fill="#003730">Clean green-tick copy unlocked</text>
+  <text x="634" y="334" font-family="Lato, Arial, sans-serif" font-size="11.5" fill="#43474E">Preview every page live, print directly,</text>
+  <text x="634" y="351" font-family="Lato, Arial, sans-serif" font-size="11.5" fill="#43474E">or download. Always keep the original</text>
+  <text x="634" y="368" font-family="Lato, Arial, sans-serif" font-size="11.5" fill="#43474E">UIDAI PDF for digital re-verification.</text>
+</svg>

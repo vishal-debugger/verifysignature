@@ -450,6 +450,7 @@ def test_api_endpoints(tmp_path: Path):
     assert "https://verifysignature.in/" in sitemap.text
     assert "https://verifysignature.in/issuers" in sitemap.text
     for slug in (
+        "/validate-aadhaar-signature-online-free",
         "/blog",
         "/blog/how-to-verify-signature-in-aadhaar",
         "/blog/how-to-verify-signature-in-pdf",
@@ -464,10 +465,17 @@ def test_api_endpoints(tmp_path: Path):
         assert page_resp.status_code == 200
         assert f'href="https://verifysignature.in{slug}"' in page_resp.text
         assert "BreadcrumbList" in page_resp.text
+        assert "G-DNVR089S15" in page_resp.text
         assert "Privacy Policy" in page_resp.text
         assert "support@verifysignature.in" in page_resp.text
 
+    aadhaar_resp = client.get("/validate-aadhaar-signature-online-free")
+    assert "<title>Validate Aadhaar Signature Online Free - VerifySignature</title>" in aadhaar_resp.text
+    assert "FAQPage" in aadhaar_resp.text
+    assert "infographic-aadhaar-signature-anatomy.svg" in aadhaar_resp.text
+
     for asset in (
+        "/static/images/infographic-aadhaar-signature-anatomy.svg",
         "/static/images/infographic-aadhaar-verify-flow.svg",
         "/static/images/infographic-pdf-signature-anatomy.svg",
         "/static/images/live-hero-verify.png",

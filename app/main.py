@@ -36,6 +36,7 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 STATIC_PAGES = {
     "/": "index.html",
+    "/validate-aadhaar-signature-online-free": "validate-aadhaar-signature-online-free.html",
     "/issuers": "issuers.html",
     "/blog": "blog/index.html",
     "/blog/how-to-verify-signature-in-aadhaar": "blog/how-to-verify-signature-in-aadhaar.html",
@@ -109,6 +110,11 @@ async def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/validate-aadhaar-signature-online-free", include_in_schema=False)
+async def validate_aadhaar_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "validate-aadhaar-signature-online-free.html")
+
+
 @app.get("/issuers", include_in_schema=False)
 async def issuers_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "issuers.html")
@@ -167,7 +173,7 @@ async def robots_txt() -> PlainTextResponse:
 
 @app.get("/sitemap.xml", include_in_schema=False)
 async def sitemap_xml() -> Response:
-    lastmod = "2026-12-23"
+    lastmod = "2026-12-28"
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -175,6 +181,12 @@ async def sitemap_xml() -> Response:
     <lastmod>{lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/validate-aadhaar-signature-online-free</loc>
+    <lastmod>{lastmod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
   </url>
   <url>
     <loc>{SITE_URL}/issuers</loc>
