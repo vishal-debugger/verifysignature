@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import os
 import re
+from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
@@ -14,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.issuers import ISSUERS, IssuerStatsStore, match_issuer
 from app.stamper import DisplayCopyError, generate_display_copy, render_pdf_page_png
-from app.validator import CCATrustStore, validate_pdf
+from app.validator import CCATrustStore, _cert_org, validate_pdf
 
 MAX_FILE_BYTES = int(os.getenv("MAX_FILE_BYTES", str(25 * 1024 * 1024)))
 MAX_DISPLAY_PAGES = int(os.getenv("MAX_DISPLAY_PAGES", "50"))
@@ -37,6 +38,7 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 STATIC_PAGES = {
     "/": "index.html",
     "/validate-aadhaar-signature-online-free": "validate-aadhaar-signature-online-free.html",
+    "/cca-roots": "cca-roots.html",
     "/issuers": "issuers.html",
     "/blog": "blog/index.html",
     "/blog/how-to-verify-signature-in-aadhaar": "blog/how-to-verify-signature-in-aadhaar.html",
@@ -115,6 +117,11 @@ async def validate_aadhaar_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "validate-aadhaar-signature-online-free.html")
 
 
+@app.get("/cca-roots", include_in_schema=False)
+async def cca_roots_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "cca-roots.html")
+
+
 @app.get("/issuers", include_in_schema=False)
 async def issuers_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "issuers.html")
@@ -187,6 +194,12 @@ async def sitemap_xml() -> Response:
     <lastmod>{lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/cca-roots</loc>
+    <lastmod>{lastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>{SITE_URL}/issuers</loc>
@@ -276,6 +289,19 @@ async def health() -> JSONResponse:
 
 @app.get("/api/roots")
 async def list_roots() -> JSONResponse:
+    ordered_roots = sorted(
+        trust_store.root_infos,
+        key=lambda r: (not r.is_active_2022, r.valid_to),
+        reverse=False,
+    )
+    # Show active 2022 roots first, then newest legacy roots first
+    active = sorted([r for r in ordered_roots if r.is_active_2022], key=lambda r: r.common_name)
+    legacy = sorted([r for r in ordered_roots if not r.is_active_2022], key=lambda r: r.valid_to, reverse=True)
+    ca_counts = Counter((_cert_org(c) or "Licensed Sub-CA (India PKI)") for c in trust_store.intermediates)
+    intermediate_cas = [
+        {"name": name, "count": count}
+        for name, count in ca_counts.most_common()
+    ]
     return JSONResponse(
         {
             "roots": [
@@ -287,9 +313,11 @@ async def list_roots() -> JSONResponse:
                     "sha256": r.sha256,
                     "is_active_2022": r.is_active_2022,
                 }
-                for r in trust_store.root_infos
+                for r in [*active, *legacy]
             ],
             "intermediates_count": len(trust_store.intermediates),
+            "intermediate_cas": intermediate_cas,
+            "official_source": "https://www.cca.gov.in/",
         }
     )
 

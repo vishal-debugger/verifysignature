@@ -451,6 +451,7 @@ def test_api_endpoints(tmp_path: Path):
     assert "https://verifysignature.in/issuers" in sitemap.text
     for slug in (
         "/validate-aadhaar-signature-online-free",
+        "/cca-roots",
         "/blog",
         "/blog/how-to-verify-signature-in-aadhaar",
         "/blog/how-to-verify-signature-in-pdf",
@@ -468,6 +469,14 @@ def test_api_endpoints(tmp_path: Path):
         assert "G-DNVR089S15" in page_resp.text
         assert "Privacy Policy" in page_resp.text
         assert "support@verifysignature.in" in page_resp.text
+
+    roots_json = client.get("/api/roots")
+    assert roots_json.status_code == 200
+    r_data = roots_json.json()
+    assert len(r_data["roots"]) >= 7
+    assert r_data["intermediates_count"] >= 50
+    assert any("2022" in r["common_name"] for r in r_data["roots"])
+    assert len(r_data["intermediate_cas"]) >= 5
 
     aadhaar_resp = client.get("/validate-aadhaar-signature-online-free")
     assert "<title>Validate Aadhaar Signature Online Free - VerifySignature</title>" in aadhaar_resp.text
