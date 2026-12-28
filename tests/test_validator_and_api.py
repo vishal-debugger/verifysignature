@@ -402,6 +402,7 @@ def test_api_endpoints(tmp_path: Path):
     home = client.get("/")
     assert home.status_code == 200
     assert "Verify Signature in PDF Online Free | Aadhaar &amp; CCA Check" in home.text
+    assert '<meta property="og:site_name" content="VerifySignature" />' in home.text
     assert "G-DNVR089S15" in home.text
 
     redir_www = client.get("/", headers={"host": "www.verifysignature.in"}, follow_redirects=False)
@@ -439,6 +440,7 @@ def test_api_endpoints(tmp_path: Path):
 
     issuers_html = client.get("/issuers")
     assert issuers_html.status_code == 200
+    assert '<meta property="og:site_name" content="VerifySignature" />' in issuers_html.text
     assert "Who signs" in issuers_html.text
 
     robots = client.get("/robots.txt")
@@ -465,6 +467,7 @@ def test_api_endpoints(tmp_path: Path):
         page_resp = client.get(slug)
         assert page_resp.status_code == 200
         assert f'href="https://verifysignature.in{slug}"' in page_resp.text
+        assert '<meta property="og:site_name" content="VerifySignature" />' in page_resp.text
         assert "BreadcrumbList" in page_resp.text
         assert "G-DNVR089S15" in page_resp.text
         assert "Privacy Policy" in page_resp.text
