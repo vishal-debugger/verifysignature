@@ -206,8 +206,8 @@
             </div>
           </div>
 
-          <div id="fileQueueList" class="file-queue-pills hidden"></div>
-          <div id="activePanel" class="active-panel"></div>
+          <div id="fileQueueList" class="file-queue-pills hidden" data-clarity-mask="true"></div>
+          <div id="activePanel" class="active-panel" data-clarity-mask="true"></div>
 
           <button id="downloadAllBtn" type="button" class="btn-emerald hidden" style="margin-top:12px">
             Download All Validated PDFs
@@ -219,7 +219,7 @@
 
   <main class="container main-content legal-main">
     <!-- Post-Validation Result Studio (Replaces Hero when Step 5 completes) -->
-    <section id="resultStudio" class="result-studio hidden" aria-live="polite"></section>
+    <section id="resultStudio" class="result-studio hidden" aria-live="polite" data-clarity-mask="true"></section>
 
     <nav class="breadcrumb-nav" aria-label="Breadcrumb">
       <a href="/">Home</a>
@@ -590,7 +590,7 @@
         <button id="pwModalClose" type="button" class="pw-modal-close" aria-label="Close password popup">✕</button>
       </div>
 
-      <div id="pwModalFilePill" class="pw-file-pill">EAadhaar.pdf</div>
+      <div id="pwModalFilePill" class="pw-file-pill" data-clarity-mask="true">EAadhaar.pdf</div>
       <h2 id="pwModalTitle" class="pw-modal-title">Password Required to Unlock e-Aadhaar</h2>
       <p id="pwModalHint" class="pw-modal-hint">
         Enter the first 4 letters of your name in CAPITALS + 4-digit birth year (e.g. <code>RAVI1995</code>).
@@ -598,7 +598,7 @@
 
       <form id="pwModalForm" class="pw-modal-form">
         <div class="pw-input-group">
-          <input id="pwModalInput" type="password" class="pw-modal-input" placeholder="Enter e-Aadhaar password…" autocomplete="off" required />
+          <input id="pwModalInput" type="password" class="pw-modal-input" placeholder="Enter e-Aadhaar password…" autocomplete="off" data-clarity-mask="true" required />
           <button id="pwEyeToggle" type="button" class="pw-eye-btn" aria-label="Show password">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
@@ -619,6 +619,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=20261224b"></script>
+  <script src="/static/app.js?v=20261229a"></script>
 </body>
 </html>

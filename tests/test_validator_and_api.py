@@ -405,6 +405,8 @@ def test_api_endpoints(tmp_path: Path):
     assert '<meta property="og:site_name" content="VerifySignature" />' in home.text
     assert "G-DNVR089S15" in home.text
     assert "100md4whjzv" in home.text
+    assert 'id="resultStudio" class="result-studio hidden" aria-live="polite" data-clarity-mask="true"' in home.text
+    assert 'id="pwModalInput" type="password" class="pw-modal-input" placeholder="Enter PDF password…" autocomplete="off" data-clarity-mask="true"' in home.text
 
     redir_www = client.get("/", headers={"host": "www.verifysignature.in"}, follow_redirects=False)
     assert redir_www.status_code == 301
@@ -486,8 +488,15 @@ def test_api_endpoints(tmp_path: Path):
 
     aadhaar_resp = client.get("/validate-aadhaar-signature-online-free")
     assert "<title>Validate Aadhaar Signature Online Free - VerifySignature</title>" in aadhaar_resp.text
+    assert 'id="resultStudio" class="result-studio hidden" aria-live="polite" data-clarity-mask="true"' in aadhaar_resp.text
+    assert 'id="pwModalFilePill" class="pw-file-pill" data-clarity-mask="true"' in aadhaar_resp.text
     assert "FAQPage" in aadhaar_resp.text
     assert "infographic-aadhaar-signature-anatomy.svg" in aadhaar_resp.text
+
+    privacy_resp = client.get("/privacy-policy")
+    assert "Google Analytics" in privacy_resp.text
+    assert "Microsoft Clarity" in privacy_resp.text
+    assert "https://www.microsoft.com/privacy/privacystatement" in privacy_resp.text
 
     for asset in (
         "/static/images/aadhaar-signature-before-masked.png",

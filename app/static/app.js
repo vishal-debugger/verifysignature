@@ -472,7 +472,7 @@
     if (entry.previewError) {
       previewBody = `<div class="preview-loading">${escapeHtml(entry.previewError)}</div>`;
     } else if (previewImg) {
-      previewBody = `<img src="${previewImg}" alt="Validated PDF page ${curPage + 1} preview" />`;
+      previewBody = `<img data-clarity-mask="true" src="${previewImg}" alt="Validated PDF page ${curPage + 1} preview" />`;
     }
 
     const batchBarHtml =
