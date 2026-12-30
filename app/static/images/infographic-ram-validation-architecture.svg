@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 440" width="880" height="440" role="img" aria-labelledby="ramArchTitle">
+  <title id="ramArchTitle">VerifySignature RAM-Only Cryptographic Validation Architecture</title>
+  <rect width="880" height="440" rx="18" fill="#FAF9FC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="0" y="0" width="880" height="62" rx="18" fill="#0B2A4A"/>
+  <rect x="0" y="42" width="880" height="20" fill="#0B2A4A"/>
+  <text x="32" y="38" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="19" font-weight="800" fill="#FFFFFF">RAM-Only Cryptographic Validation Architecture</text>
+  <text x="848" y="37" text-anchor="end" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#5EEAD4">Zero-Persistence Engine</text>
+
+  <!-- Step 1: User Browser -->
+  <rect x="26" y="96" width="166" height="190" rx="14" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.6"/>
+  <rect x="40" y="112" width="138" height="22" rx="11" fill="#E2E8F0"/>
+  <text x="109" y="127" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#0B2A4A">USER BROWSER</text>
+  <text x="109" y="160" text-anchor="middle" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0B2A4A">Original PDF</text>
+  <text x="109" y="179" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="11.5" fill="#475569">+ optional password</text>
+  <rect x="40" y="198" width="138" height="38" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="109" y="215" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="10" font-weight="600" fill="#006B5E">data-clarity-mask</text>
+  <text x="109" y="229" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="10.5" fill="#065F46">Analytics blindfold</text>
+  <text x="109" y="264" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="11" font-weight="700" fill="#0B2A4A">TLS 1.3 / HTTPS</text>
+
+  <!-- Arrow 1 -->
+  <path d="M196 191 L222 191" stroke="#008677" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="220,185 229,191 220,197" fill="#008677"/>
+
+  <!-- Hardened RAM Boundary -->
+  <rect x="230" y="80" width="424" height="248" rx="16" fill="#EFF6FF" stroke="#0B2A4A" stroke-width="2" stroke-dasharray="6,4"/>
+  <rect x="248" y="69" width="290" height="22" rx="11" fill="#0B2A4A"/>
+  <text x="393" y="84" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF">VOLATILE RAM ONLY · READ-ONLY CONTAINER</text>
+
+  <!-- Engine 1: pyHanko -->
+  <rect x="248" y="106" width="184" height="106" rx="12" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="1.5"/>
+  <text x="262" y="129" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0B2A4A">1. pyHanko Validator</text>
+  <text x="262" y="149" font-family="Lato, Arial, sans-serif" font-size="11.2" fill="#334155">• Decrypts PDF in RAM buffer</text>
+  <text x="262" y="166" font-family="Lato, Arial, sans-serif" font-size="11.2" fill="#334155">• Checks /ByteRange SHA hash</text>
+  <text x="262" y="183" font-family="Lato, Arial, sans-serif" font-size="11.2" fill="#334155">• Verifies PKCS#7 / CMS sig</text>
+  <text x="262" y="200" font-family="Lato, Arial, sans-serif" font-size="11.2" fill="#991B1B">• Detects post-sign tampering</text>
+
+  <!-- Arrow inside RAM -->
+  <path d="M436 159 L452 159" stroke="#0B2A4A" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="450,154 458,159 450,164" fill="#0B2A4A"/>
+
+  <!-- Engine 2: PyMuPDF Display Copy -->
+  <rect x="458" y="106" width="178" height="106" rx="12" fill="#FFFFFF" stroke="#008677" stroke-width="1.5"/>
+  <text x="472" y="129" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#006B5E">2. PyMuPDF Renderer</text>
+  <text x="472" y="149" font-family="Lato, Arial, sans-serif" font-size="11.2" fill="#334155">• Only runs if crypto PASSES</text>
+  <text x="472" y="166" font-family="Lato, Arial, sans-serif" font-size="11.2" fill="#334155">• Builds validated copy + PNG</text>
+  <text x="472" y="183" font-family="Lato, Arial, sans-serif" font-size="11.2" fill="#334155">• Unlocks for clean printing</text>
+  <text x="472" y="200" font-family="Lato, Arial, sans-serif" font-size="11.2" fill="#006B5E">• Cache-Control: no-store</text>
+
+  <!-- Trust Store Box -->
+  <rect x="248" y="226" width="388" height="84" rx="12" fill="#FFFFFF" stroke="#008677" stroke-width="1.6"/>
+  <rect x="262" y="238" width="160" height="20" rx="10" fill="#D1FAE5"/>
+  <text x="342" y="252" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="10" font-weight="800" fill="#006B5E">OFFLINE CCA TRUST STORE</text>
+  <text x="434" y="252" font-family="Source Code Pro, monospace" font-size="10.5" font-weight="600" fill="#0B2A4A">7 Roots · 105 Sub-CAs</text>
+  <text x="262" y="276" font-family="Lato, Arial, sans-serif" font-size="11.5" fill="#334155">• CCA India 2022 SPL + 2022 + legacy 2002–2025 roots from cca.gov.in</text>
+  <text x="262" y="294" font-family="Lato, Arial, sans-serif" font-size="11.5" fill="#006B5E" font-weight="700">• No external OCSP/CRL calls — serial numbers never leave our server</text>
+
+  <!-- Vertical arrow from Trust Store to pyHanko -->
+  <path d="M340 226 L340 214" stroke="#008677" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="335,216 340,208 345,216" fill="#008677"/>
+
+  <!-- Arrow 2 -->
+  <path d="M658 191 L684 191" stroke="#008677" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="682,185 691,191 682,197" fill="#008677"/>
+
+  <!-- Step 3: Output -->
+  <rect x="692" y="96" width="162" height="190" rx="14" fill="#ECFDF5" stroke="#008677" stroke-width="2"/>
+  <rect x="706" y="112" width="134" height="22" rx="11" fill="#008677"/>
+  <text x="773" y="127" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF">STREAMED RESPONSE</text>
+  <circle cx="773" cy="168" r="22" fill="#008677"/>
+  <path d="M763 168 L770 175 L784 160" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="773" y="210" text-anchor="middle" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#065F46">Report + Copy</text>
+  <text x="773" y="229" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="11.2" fill="#064E3B">Trust chain JSON</text>
+  <text x="773" y="246" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="11.2" fill="#064E3B">Live page preview</text>
+  <text x="773" y="263" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="11.2" fill="#064E3B">Print-ready PDF</text>
+
+  <!-- Bottom Guarantee Strip -->
+  <rect x="26" y="348" width="264" height="66" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="44" y="373" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0B2A4A">0 Bytes Written to Disk</text>
+  <text x="44" y="393" font-family="Lato, Arial, sans-serif" font-size="11.3" fill="#475569">PDF bytes &amp; passwords are freed as soon</text>
+  <text x="44" y="407" font-family="Lato, Arial, sans-serif" font-size="11.3" fill="#475569">as the HTTP response completes.</text>
+
+  <rect x="308" y="348" width="264" height="66" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="326" y="373" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0B2A4A">No Blind Tick Stamping</text>
+  <text x="326" y="393" font-family="Lato, Arial, sans-serif" font-size="11.3" fill="#475569">Unsigned or tampered PDFs are rejected</text>
+  <text x="326" y="407" font-family="Lato, Arial, sans-serif" font-size="11.3" fill="#475569">with HTTP 400 — no checkmark generated.</text>
+
+  <rect x="590" y="348" width="264" height="66" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="608" y="373" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0B2A4A">Anonymous Issuer Counts Only</text>
+  <text x="608" y="393" font-family="Lato, Arial, sans-serif" font-size="11.3" fill="#475569">We increment aggregate pass totals per</text>
+  <text x="608" y="407" font-family="Lato, Arial, sans-serif" font-size="11.3" fill="#475569">authority (no names, hashes, or IPs).</text>
+</svg>

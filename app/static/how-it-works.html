@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=G-DNVR089S15"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <!-- Microsoft Clarity -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "100md4whjzv");
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How VerifySignature Works — RAM-Only CCA Cryptographic Methodology</title>
+  <meta name="description" content="Technical breakdown of how VerifySignature validates Indian government PDF digital signatures in volatile RAM using pyHanko, official CCA India 2022 root anchors, offline chain checks, and read-only container isolation." />
+  <link rel="canonical" href="https://verifysignature.in/how-it-works" />
+  <meta property="og:title" content="How VerifySignature Works — RAM-Only CCA Cryptographic Methodology" />
+  <meta property="og:description" content="We never stamp blind green ticks. Read our transparent cryptographic validation pipeline, security architecture, verdict definitions, and offline trust store design." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://verifysignature.in/how-it-works" />
+  <meta property="og:site_name" content="VerifySignature" />
+  <meta property="og:image" content="https://verifysignature.in/static/images/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg?v=20261224b" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261224b" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png?v=20261224b" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Lato:wght@400;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261224a" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://verifysignature.in/" },
+      { "@type": "ListItem", "position": 2, "name": "How It Works", "item": "https://verifysignature.in/how-it-works" }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How VerifySignature Works: RAM-Only CCA India Cryptographic PDF Validation",
+    "description": "Architecture and trust methodology explaining how VerifySignature performs PKCS#7 / CMS ByteRange verification against India's CCA root hierarchy strictly in volatile memory.",
+    "datePublished": "2026-12-29",
+    "dateModified": "2026-12-29",
+    "author": {
+      "@type": "Organization",
+      "name": "VerifySignature Engineering Team",
+      "url": "https://verifysignature.in/about"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "VerifySignature",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://verifysignature.in/static/images/icon-512.png"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://verifysignature.in/how-it-works"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does VerifySignature just draw a green checkmark over any PDF?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Our backend runs real cryptographic PKCS#7 / CMS signature validation via pyHanko against bundled official CCA India roots and Sub-CAs. Unsigned or tampered PDFs are rejected with HTTP 400 and never receive a validated copy."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is the downloaded validated PDF copy a legally re-signed government original?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. It is a print-ready validated display copy produced after the original PDF passes cryptographic verification. Always keep your original digitally signed PDF file from the government portal as the primary archival record."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does VerifySignature evaluate certificates offline without live OCSP/CRL queries?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Checking revocation endpoints live would send your certificate serial number to external CA servers during validation. Using an offline official CCA root and Sub-CA bundle protects user privacy while verifying cryptographic integrity and CA lineage."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-badge" aria-hidden="true">
+          <img src="/static/images/favicon.svg?v=20261224b" width="32" height="32" alt="" />
+        </span>
+        <span><span class="brand-verify">Verify</span><span class="brand-sig">Signature</span></span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="/" class="nav-link">Verify PDF</a>
+        <a href="/#cca-trust-chain" class="nav-link">CCA Trust Chain</a>
+        <a href="/#supported-documents" class="nav-link">Supported Documents</a>
+        <a href="/#ram-privacy" class="nav-link">RAM Privacy</a>
+        <a href="/issuers" class="nav-link">Issuers</a>
+        <a href="/blog" class="nav-link">Blog</a>
+        <a href="/#faq" class="nav-link">FAQ</a>
+      </nav>
+      <span class="trust-nav-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>CCA India 2022 Ready</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="container main-content legal-main">
+    <div class="legal-shell">
+      <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>How It Works</span>
+      </nav>
+
+      <article class="legal-card">
+        <header class="legal-header">
+          <h1>How VerifySignature Works: Our RAM-Only Cryptographic Methodology</h1>
+          <div class="legal-meta">
+            <span class="legal-badge">Last Updated: December 29, 2026</span>
+            <span>VerifySignature Engineering</span>
+            <span>Trust &amp; Architecture</span>
+          </div>
+        </header>
+
+        <div class="legal-callout">
+          <strong>Core Principle:</strong> A verification result is a <em>cryptographic audit report</em>, not a cosmetic sticker. VerifySignature refuses to stamp a checkmark on unsigned, altered, or unchained PDFs — only files that genuinely pass mathematical <code>/ByteRange</code> hash verification and chain to an official Controller of Certifying Authorities (CCA India) root receive a validated display copy.
+        </div>
+
+        <nav class="legal-toc" aria-label="Table of contents">
+          <p class="legal-toc-title">On This Page</p>
+          <ol>
+            <li><a href="#architecture">1. RAM-Only Architecture Diagram</a></li>
+            <li><a href="#four-stages">2. The 4 Technical Checks Behind Every Result</a></li>
+            <li><a href="#verdicts">3. What Each Verification Verdict Means</a></li>
+            <li><a href="#limitations">4. Honest Limitations &amp; Legal Clarity</a></li>
+            <li><a href="#privacy-controls">5. Security &amp; Privacy Hardening</a></li>
+            <li><a href="#faq">6. Technical FAQ</a></li>
+          </ol>
+        </nav>
+
+        <div class="legal-prose">
+          <h2 id="architecture">1. End-to-End RAM-Only Validation Architecture</h2>
+          <p>
+            Citizen documents like e-Aadhaar, PAN, GST certificates, and caste/income certificates carry sensitive personal identifiers. Rather than storing uploads in cloud buckets or temporary disk folders, our backend runs inside a hardened, read-only application container where PDFs exist strictly inside volatile RAM for the duration of a single HTTP request.
+          </p>
+
+          <figure class="article-figure">
+            <img src="/static/images/infographic-ram-validation-architecture.svg" alt="Technical architecture diagram showing browser TLS upload into read-only container RAM with pyHanko, offline CCA trust store, PyMuPDF renderer, and zero disk persistence" width="880" height="440" />
+            <figcaption>Figure 1: Complete request lifecycle inside VerifySignature — encrypted transport, volatile RAM cryptographic verification, offline CCA India root evaluation, and immediate memory release.</figcaption>
+          </figure>
+
+          <h2 id="four-stages">2. The 4 Technical Checks Behind Every Result</h2>
+          <p>
+            When you click <em>Select PDF File</em>, your document passes through the exact same core checks performed by desktop PKI validators:
+          </p>
+          <ol>
+            <li><strong>In-Memory PDF Parsing &amp; Optional Decryption:</strong> Encrypted files (such as password-protected e-Aadhaar PDFs) are decrypted inside a RAM byte buffer using your supplied password. The password is never logged, cached, or written to disk.</li>
+            <li><strong>Cryptographic <code>/ByteRange</code> &amp; CMS/PKCS#7 Verification (<code>pyHanko</code>):</strong> We extract the embedded digital signature dictionary, recompute the message digest across the exact signed byte range, and verify the mathematical signature against the signer’s public key. Even a single modified pixel, edited digit, or re-saved header invalidates the hash and triggers immediate rejection.</li>
+            <li><strong>Offline CCA India Trust Chain Resolution:</strong> Using our bundled trust store — <strong>7 official CCA root certificates (2002–2042)</strong> and <strong>105 licensed intermediate Sub-CAs across 36 CA organizations</strong> — we trace the signer certificate upward to confirm whether it was genuinely issued under India’s legal PKI hierarchy. You can inspect live SHA-256 fingerprints anytime on <a href="/cca-roots">/cca-roots</a>.</li>
+            <li><strong>Gated Display Copy &amp; Live Preview Rendering (<code>PyMuPDF</code>):</strong> Only when stages 2 and 3 return a passing verdict does our renderer build a clean, print-ready validated copy and preview PNG — delivered with <code>Cache-Control: no-store</code>. If a file is unsigned or tampered, the API returns <strong>HTTP 400</strong> and generates nothing.</li>
+          </ol>
+
+          <h2 id="verdicts">3. What Each Verification Verdict Means</h2>
+          <div class="legal-table-wrap">
+            <table class="legal-table">
+              <thead>
+                <tr>
+                  <th>Verdict</th>
+                  <th>Technical Meaning</th>
+                  <th>Display Copy Generated?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Signature Verified &amp; Authentic</strong></td>
+                  <td><code>/ByteRange</code> digest intact, certificate currently within validity window, and chains cleanly to a bundled CCA India root.</td>
+                  <td>Yes — print-ready green <code>✓</code> copy unlocked</td>
+                </tr>
+                <tr>
+                  <td><strong>Valid at Signing Time (Cert Expired)</strong></td>
+                  <td>Document bytes remain completely unaltered and chained to a legitimate CCA root, though the signer’s short-term certificate has since expired (common on older PDFs).</td>
+                  <td>Yes — labeled with signing-time validity status</td>
+                </tr>
+                <tr>
+                  <td><strong>Invalid / Tampered</strong></td>
+                  <td>Signed bytes do not match the cryptographic digest, indicating post-signing modification or corruption.</td>
+                  <td><strong>No</strong> — blocked with HTTP 400</td>
+                </tr>
+                <tr>
+                  <td><strong>Unsigned / No Digital Signature</strong></td>
+                  <td>No PKCS#7 / CMS signature object exists in the PDF (often caused by Print-to-PDF, WhatsApp export, or online compression).</td>
+                  <td><strong>No</strong> — blocked with HTTP 400</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="limitations">4. Honest Limitations &amp; Legal Clarity</h2>
+          <p>
+            Trustworthy security tools are upfront about what they <em>do</em> and <em>do not</em> guarantee. Here are three things every citizen and verifying clerk should know:
+          </p>
+          <ul>
+            <li><strong>Validated Copy ≠ Newly Re-Signed Original:</strong> When you download a print-ready copy with a green checkmark, it visually confirms the result of our cryptographic check and removes print-blocking encryption. It does <em>not</em> replace the original digitally signed PDF from UIDAI, Income Tax, or your state portal — always keep the untouched original file for future digital re-verification.</li>
+            <li><strong>Offline Chain Evaluation (No Live OCSP/CRL Calls):</strong> To prevent leaking your document’s certificate serial number to external CA servers, we intentionally evaluate certificate chains against our bundled CCA trust store without making outbound revocation queries. If your organization requires live real-time CRL/OCSP checking for high-value legal contracts, verify inside a properly configured desktop tool such as <a href="/blog/fix-validity-unknown-adobe-acrobat">Adobe Acrobat Reader</a>.</li>
+            <li><strong>Independent Utility:</strong> VerifySignature is an independent technical tool powered by official public CCA root certificates; we are not affiliated with UIDAI, CCA, Income Tax, GSTN, or any government department. Read our full <a href="/disclaimer">Disclaimer</a> for legal scope.</li>
+          </ul>
+
+          <h2 id="privacy-controls">5. Infrastructure Security &amp; Analytics Privacy Controls</h2>
+          <div class="troubleshoot-grid">
+            <article class="trouble-card">
+              <span class="info-tag">TRANSPORT &amp; RUNTIME</span>
+              <h3>Encrypted Transport + Read-Only Docker</h3>
+              <p>
+                Traffic flows strictly over HTTPS/TLS via Cloudflare Tunnel with HSTS enabled and canonical HTTPS redirects. Our FastAPI validator serves responses with <code>Cache-Control: no-store</code> on preview and download endpoints, freeing uploaded buffers immediately after response completion.
+              </p>
+            </article>
+            <article class="trouble-card">
+              <span class="info-tag">ANALYTICS BLINDFOLD</span>
+              <h3>Strict Masking in Microsoft Clarity</h3>
+              <p>
+                We use Google Analytics and Microsoft Clarity strictly for aggregate traffic and UX layout improvement. All sensitive UI surfaces — file queue names, active status panels, password inputs (even if revealed), signer metadata, and rendered PDF preview images — carry <code>data-clarity-mask="true"</code>. See <a href="/privacy-policy" class="issuer-link">Privacy Policy →</a>.
+              </p>
+            </article>
+          </div>
+
+          <div class="article-cta-box" style="margin-top:28px">
+            <div>
+              <h3>See Our Live Cryptographic Trust Store</h3>
+              <p>Verify every single CCA India root SHA-256 fingerprint and Sub-CA organization loaded in our running server right now.</p>
+            </div>
+            <a href="/cca-roots" class="btn-emerald btn-link">Inspect CCA Trust Store →</a>
+          </div>
+
+          <h2 id="faq">6. Technical Frequently Asked Questions</h2>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>Does VerifySignature just draw a green checkmark over any PDF?</summary>
+              <p>No. Every PDF runs through real PKCS#7 / CMS cryptographic verification using <code>pyHanko</code> against our bundled official CCA India roots and Sub-CAs. Unsigned or tampered PDFs are rejected with HTTP 400 and never receive a validated copy.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Is the downloaded validated PDF copy a legally re-signed government original?</summary>
+              <p>No. It is a print-ready validated display copy produced only after the original passes cryptographic verification. Keep your original digitally signed portal PDF as your primary archival record.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Why do you check certificates offline without live OCSP/CRL queries?</summary>
+              <p>Outbound revocation requests transmit a certificate’s serial number to third-party servers. Offline evaluation against our bundled official CCA roots and Sub-CAs keeps verification private while still confirming mathematical integrity and legitimate CA lineage.</p>
+            </details>
+          </div>
+
+          <div class="related-grid" style="margin-top:32px">
+            <a href="/" class="related-link-card">
+              <span>LIVE VALIDATOR</span>
+              <strong>Verify Signature in PDF Online Free →</strong>
+            </a>
+            <a href="/cca-roots" class="related-link-card">
+              <span>LIVE FINGERPRINTS</span>
+              <strong>CCA Root Trust Store (7 Roots · 105 Sub-CAs) →</strong>
+            </a>
+            <a href="/issuers" class="related-link-card">
+              <span>SUPPORTED PORTALS</span>
+              <strong>Browse All 45 Indian Government Issuers →</strong>
+            </a>
+            <a href="/blog/fix-validity-unknown-adobe-acrobat" class="related-link-card">
+              <span>DESKTOP GUIDE</span>
+              <strong>Fix “Validity Unknown” in Adobe Acrobat →</strong>
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="footer-brand">
+            <img src="/static/images/favicon.svg?v=20261224b" width="28" height="28" alt="" />
+            <span>VerifySignature</span>
+          </a>
+          <p class="footer-desc">
+            Free online PDF signature validation against India’s CCA 2022 root hierarchy. Documents and passwords are verified strictly in RAM and never stored.
+          </p>
+          <div class="footer-pills">
+            <span class="footer-pill">Memory-Only</span>
+            <span class="footer-pill">CCA India 2022</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h3>Verification</h3>
+          <ul class="footer-links">
+            <li><a href="/">Verify PDF Signature</a></li>
+            <li><a href="/validate-aadhaar-signature-online-free">Validate Aadhaar Signature</a></li>
+            <li><a href="/how-it-works">How It Works</a></li>
+            <li><a href="/cca-roots">CCA Root Trust Store</a></li>
+            <li><a href="/issuers">Supported Issuers</a></li>
+            <li><a href="/blog">Guides &amp; Blog</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Legal &amp; Trust</h3>
+          <ul class="footer-links">
+            <li><a href="/about">About Us</a></li>
+            <li><a href="/privacy-policy">Privacy Policy</a></li>
+            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="/disclaimer">Disclaimer</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Support</h3>
+          <ul class="footer-links">
+            <li><a href="/contact">Contact Us</a></li>
+            <li><a href="mailto:support@verifysignature.in">support@verifysignature.in</a></li>
+            <li><a href="https://cca.gov.in/" target="_blank" rel="noopener noreferrer">CCA India Official ↗</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 VerifySignature (verifysignature.in). All rights reserved.</p>
+        <p>Independent verification utility — not affiliated with UIDAI, CCA, or any government body.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

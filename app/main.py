@@ -38,11 +38,13 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 STATIC_PAGES = {
     "/": "index.html",
     "/validate-aadhaar-signature-online-free": "validate-aadhaar-signature-online-free.html",
+    "/how-it-works": "how-it-works.html",
     "/cca-roots": "cca-roots.html",
     "/issuers": "issuers.html",
     "/blog": "blog/index.html",
     "/blog/how-to-verify-signature-in-aadhaar": "blog/how-to-verify-signature-in-aadhaar.html",
     "/blog/how-to-verify-signature-in-pdf": "blog/how-to-verify-signature-in-pdf.html",
+    "/blog/fix-validity-unknown-adobe-acrobat": "blog/fix-validity-unknown-adobe-acrobat.html",
     "/about": "about.html",
     "/privacy-policy": "privacy-policy.html",
     "/terms": "terms.html",
@@ -117,6 +119,11 @@ async def validate_aadhaar_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "validate-aadhaar-signature-online-free.html")
 
 
+@app.get("/how-it-works", include_in_schema=False)
+async def how_it_works_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "how-it-works.html")
+
+
 @app.get("/cca-roots", include_in_schema=False)
 async def cca_roots_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "cca-roots.html")
@@ -140,6 +147,11 @@ async def blog_aadhaar_page() -> FileResponse:
 @app.get("/blog/how-to-verify-signature-in-pdf", include_in_schema=False)
 async def blog_pdf_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "blog" / "how-to-verify-signature-in-pdf.html")
+
+
+@app.get("/blog/fix-validity-unknown-adobe-acrobat", include_in_schema=False)
+async def blog_validity_unknown_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "blog" / "fix-validity-unknown-adobe-acrobat.html")
 
 
 @app.get("/about", include_in_schema=False)
@@ -180,7 +192,7 @@ async def robots_txt() -> PlainTextResponse:
 
 @app.get("/sitemap.xml", include_in_schema=False)
 async def sitemap_xml() -> Response:
-    lastmod = "2026-12-28"
+    lastmod = "2026-12-29"
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -194,6 +206,12 @@ async def sitemap_xml() -> Response:
     <lastmod>{lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/how-it-works</loc>
+    <lastmod>{lastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>{SITE_URL}/cca-roots</loc>
@@ -221,6 +239,12 @@ async def sitemap_xml() -> Response:
   </url>
   <url>
     <loc>{SITE_URL}/blog/how-to-verify-signature-in-pdf</loc>
+    <lastmod>{lastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/blog/fix-validity-unknown-adobe-acrobat</loc>
     <lastmod>{lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>

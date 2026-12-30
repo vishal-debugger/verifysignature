@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" width="880" height="430" role="img" aria-labelledby="valUnknownTitle">
+  <title id="valUnknownTitle">How to Fix Signature Validity Unknown in Adobe Acrobat Reader for Indian Government PDFs</title>
+  <rect width="880" height="430" rx="18" fill="#FAF9FC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="0" y="0" width="880" height="62" rx="18" fill="#0B2A4A"/>
+  <rect x="0" y="42" width="880" height="20" fill="#0B2A4A"/>
+  <text x="32" y="38" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="19" font-weight="800" fill="#FFFFFF">Fix "Signature Validity Unknown" in Adobe Acrobat (India CCA 2022)</text>
+  <text x="848" y="37" text-anchor="end" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#5EEAD4">verifysignature.in</text>
+
+  <!-- Column 1: Why it happens -->
+  <rect x="26" y="84" width="256" height="260" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.8"/>
+  <rect x="44" y="102" width="96" height="24" rx="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+  <text x="92" y="118" text-anchor="middle" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E">THE PROBLEM</text>
+  <text x="44" y="152" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0B2A4A">Yellow ? Error</text>
+
+  <circle cx="154" cy="206" r="30" fill="#FEF08A" stroke="#CA8A04" stroke-width="2"/>
+  <text x="154" y="218" text-anchor="middle" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="38" font-weight="800" fill="#854D0E">?</text>
+
+  <text x="44" y="264" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#78350F">Why it happens on real PDFs:</text>
+  <text x="44" y="284" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11.8" fill="#475569">• Default Adobe Reader doesn't</text>
+  <text x="53" y="300" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11.8" fill="#475569">pre-trust CCA India 2022 roots.</text>
+  <text x="44" y="320" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11.8" fill="#475569">• Phone &amp; Chrome viewers skip</text>
+  <text x="53" y="335" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11.8" fill="#475569">PKI chain verification entirely.</text>
+
+  <!-- Arrow 1 -->
+  <path d="M288 214 L306 214" stroke="#64748B" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="304,208 313,214 304,220" fill="#64748B"/>
+
+  <!-- Column 2: Desktop Adobe Fix -->
+  <rect x="312" y="84" width="268" height="260" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+  <rect x="330" y="102" width="132" height="24" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="396" y="118" text-anchor="middle" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1E3A8A">OPTION A · DESKTOP</text>
+  <text x="330" y="152" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0B2A4A">Adobe Reader Fix</text>
+
+  <circle cx="342" cy="182" r="10" fill="#0B2A4A"/>
+  <text x="342" y="186" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">1</text>
+  <text x="360" y="186" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="12" fill="#1E293B">Click Yellow ? → Signature Props</text>
+
+  <circle cx="342" cy="215" r="10" fill="#0B2A4A"/>
+  <text x="342" y="219" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">2</text>
+  <text x="360" y="219" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="12" fill="#1E293B">Show Signer's Certificate → Trust</text>
+
+  <circle cx="342" cy="248" r="10" fill="#0B2A4A"/>
+  <text x="342" y="252" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">3</text>
+  <text x="360" y="252" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="12" fill="#1E293B">Add to Trusted Certificates (OK)</text>
+
+  <circle cx="342" cy="281" r="10" fill="#0B2A4A"/>
+  <text x="342" y="285" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">4</text>
+  <text x="360" y="285" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="12" fill="#1E293B">Tick "Use as trusted root" → OK</text>
+
+  <circle cx="342" cy="314" r="10" fill="#008677"/>
+  <text x="342" y="318" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">5</text>
+  <text x="360" y="318" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#006B5E">Click "Validate Signature" → ✓</text>
+
+  <!-- Arrow 2 -->
+  <text x="590" y="219" text-anchor="middle" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#64748B">OR</text>
+
+  <!-- Column 3: VerifySignature Online -->
+  <rect x="600" y="84" width="254" height="260" rx="14" fill="#ECFDF5" stroke="#34D399" stroke-width="2"/>
+  <rect x="618" y="102" width="142" height="24" rx="12" fill="#D1FAE5" stroke="#008677" stroke-width="1"/>
+  <text x="689" y="118" text-anchor="middle" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#006B5E">OPTION B · PHONE / PC</text>
+  <text x="618" y="152" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0B2A4A">VerifySignature Online</text>
+
+  <circle cx="727" cy="206" r="30" fill="#008677"/>
+  <path d="M713 206 L723 216 L742 195" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="618" y="264" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#065F46">No Adobe settings required:</text>
+  <text x="618" y="284" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11.8" fill="#064E3B">• Pre-loaded with 7 CCA roots</text>
+  <text x="627" y="300" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11.8" fill="#064E3B">and 105 licensed Sub-CAs.</text>
+  <text x="618" y="320" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11.8" fill="#064E3B">• RAM-only check + printable</text>
+  <text x="627" y="335" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11.8" fill="#064E3B">validated PDF copy.</text>
+
+  <!-- Bottom warning bar -->
+  <rect x="26" y="362" width="828" height="46" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.4"/>
+  <text x="440" y="383" text-anchor="middle" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#991B1B">CRITICAL WARNING: Never use "Print to PDF", WhatsApp forwarding, or PDF Compressors before verifying.</text>
+  <text x="440" y="399" text-anchor="middle" font-family="Lato, Segoe UI, Arial, sans-serif" font-size="11.5" fill="#7F1D1D">Re-saving strips the cryptographic /ByteRange signature — turning a genuine certificate into an unsigned file.</text>
+</svg>

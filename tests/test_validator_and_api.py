@@ -457,10 +457,12 @@ def test_api_endpoints(tmp_path: Path):
     assert "https://verifysignature.in/issuers" in sitemap.text
     for slug in (
         "/validate-aadhaar-signature-online-free",
+        "/how-it-works",
         "/cca-roots",
         "/blog",
         "/blog/how-to-verify-signature-in-aadhaar",
         "/blog/how-to-verify-signature-in-pdf",
+        "/blog/fix-validity-unknown-adobe-acrobat",
         "/about",
         "/privacy-policy",
         "/terms",
@@ -506,6 +508,8 @@ def test_api_endpoints(tmp_path: Path):
         "/static/images/infographic-aadhaar-signature-anatomy.svg",
         "/static/images/infographic-aadhaar-verify-flow.svg",
         "/static/images/infographic-pdf-signature-anatomy.svg",
+        "/static/images/infographic-validity-unknown-fix.svg",
+        "/static/images/infographic-ram-validation-architecture.svg",
         "/static/images/live-hero-verify.png",
         "/static/images/live-issuers-directory.png",
         "/static/images/live-result-studio.png",
